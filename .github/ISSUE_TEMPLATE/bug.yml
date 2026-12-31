@@ -1,0 +1,70 @@
+name: Report a bug
+description: Tell us what went wrong with setup, playback, hotkeys or another feature.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Hide usernames, file paths, track names and device IDs in screenshots. Leave out library files, call recordings and crash dumps.
+  - type: input
+    id: version
+    attributes:
+      label: MixDeck version
+      description: Enter the release number or short commit ID.
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Which build are you using?
+      options:
+        - MixDeck.exe
+        - MixDeck-Standalone.exe
+        - Built from source
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 x64, 24H2"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Audio setup
+      description: For audio issues, include your microphone model, voice chat app and audio file format.
+      placeholder: "USB microphone, Discord, MP3"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps in order. For hotkey issues, include the shortcut and which window had focus.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include the exact error message if you saw one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: signal
+    attributes:
+      label: Signal test result
+      description: If you ran the signal test, select the result. Other people on a call can hear the test tone.
+      options:
+        - Signal detected
+        - No signal detected
+        - The test returned an error
+        - Skipped or unavailable
