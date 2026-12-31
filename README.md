@@ -46,7 +46,7 @@ An orange shortcut is already in use. Choose another combination. Single letters
 
 MixDeckMic is a user-mode Windows Audio Processing Object (APO) built in C++. It connects to one capture device at a time. No separate equalizer or virtual audio cable is required.
 
-- **Tested on Windows 11 x64 with WO Mic Device.** Other drivers may reserve the effect slot or bypass audio processing. MixDeck leaves existing third-party effects in place. Chat noise suppression may filter music.
+- **Tested on Windows 11 x64 with VB-Audio Virtual Cable output.** Other drivers may reserve the effect slot or bypass audio processing. MixDeck leaves existing third-party effects in place. Chat noise suppression may filter music.
 - **Every app using the processed input can hear the mix.** Your voice returns to its normal level when playback stops. Use the chat app’s mute control when you need privacy.
 - **Before updating or removing MixDeck**, use the original EXE to choose **Microphone → ⚙ → Disconnect**. Wait for audio to return, then close the app. Deleting the EXE alone leaves the effect registered.
 
