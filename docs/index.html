@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MixDeck — Soundboard for Windows</title>
+  <meta name="description" content="Play music and sound effects through the microphone you already use. Trigger any track with a hotkey, even in the middle of a game.">
+  <meta name="theme-color" content="#090b10">
+  <meta property="og:title" content="MixDeck — Soundboard for Windows">
+  <meta property="og:description" content="Play music and sound effects through the microphone you already use. Trigger any track with a hotkey, even in the middle of a game.">
+  <meta property="og:image" content="https://coverushka.github.io/MixDeck/images/mixdeck.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="languages.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7C5.62.7.5 5.87.5 12.22a11.5 11.5 0 0 0 7.87 10.92c.57.1.78-.25.78-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.76 1.19 1.76 1.19 1.03 1.77 2.71 1.26 3.37.96.11-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11.13 11.13 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.76.12 3.05a4.49 4.49 0 0 1 1.2 3.1c0 4.42-2.69 5.4-5.25 5.68.4.36.77 1.06.77 2.14v3.18c0 .31.2.66.79.55a11.52 11.52 0 0 0 7.76-10.92C23.5 5.87 18.37.7 12 .7Z"/></symbol>
+    <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 1h10.3v10.3H1zM12.7 1H23v10.3H12.7zM1 12.7h10.3V23H1zm11.7 0H23V23H12.7z"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="panel" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M2 10h20M15 10v10"/></symbol>
+    <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12h.1M8.5 12h.1M12 12h.1M15.5 12h.1M19 12h.1M8 15.3h8"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M8.5 17V6L21 3v11M8.5 10 21 7"/><g fill="currentColor"><ellipse cx="5.6" cy="18.2" rx="3.1" ry="2.5"/><ellipse cx="18" cy="15.2" rx="3.1" ry="2.5"/></g></symbol>
+  </svg>
+
+  <header>
+    <div class="wrap bar">
+      <a href="#top" class="brand"><img src="mark.svg" width="36" height="36" alt="">MixDeck</a>
+      <nav id="nav">
+        <a href="#features"><span data-t="features">Features</span></a>
+        <a href="#setup"><span data-t="setup">Setup</span></a>
+        <a href="#faq"><span data-t="faq">FAQ</span></a>
+      </nav>
+      <div class="tools">
+        <label id="language" hidden>
+          <svg aria-hidden="true" class="i"><use href="#globe"/></svg><span id="lang-code">EN</span><svg aria-hidden="true" class="i"><use href="#down"/></svg>
+          <select aria-label="Language" data-label="language">
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="pt-BR">Português (BR)</option>
+            <option value="uk">Українська</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+          </select>
+        </label>
+        <a class="github" href="https://github.com/CovERUshKA/MixDeck" aria-label="GitHub"><svg aria-hidden="true" class="i"><use href="#gh"/></svg><span>GitHub</span><svg aria-hidden="true" class="i"><use href="#external"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="copy">
+          <a class="release" href="https://github.com/CovERUshKA/MixDeck/releases/latest"><i></i><b id="version" hidden></b><span data-t="release">Release notes</span><svg aria-hidden="true" class="i"><use href="#external"/></svg></a>
+          <h1><span data-t="headline">Your sounds.</span> <span data-t="accent">Your mic.</span></h1>
+          <p data-t="intro">Play music and sound effects through the microphone you already use. Trigger any track with a hotkey, even in the middle of a game.</p>
+          <div class="actions">
+            <a class="cta" href="https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe"><svg aria-hidden="true" class="i"><use href="#win"/></svg><span data-t="download">Download for Windows</span></a>
+            <a class="guide" href="#setup"><svg aria-hidden="true" class="i"><use href="#book"/></svg><span data-t="guide">Setup guide</span></a>
+          </div>
+          <div class="meta"><span data-t="free">Free</span><i></i>Windows 10 / 11 x64<i></i><a href="https://github.com/CovERUshKA/MixDeck/releases/latest"><span data-t="builds">Other builds</span><svg aria-hidden="true" class="i"><use href="#external"/></svg></a></div>
+        </div>
+
+        <div class="art" aria-hidden="true">
+          <svg class="ribbons" viewBox="0 0 1080 600" fill="none">
+            <defs>
+              <linearGradient id="tint">
+                <stop stop-color="#35e4b7" stop-opacity="0"/>
+                <stop offset=".18" stop-color="#3fffc2"/>
+                <stop offset=".5" stop-color="#6cefe8"/>
+                <stop offset=".7" stop-color="#a885ff"/>
+                <stop offset="1" stop-color="#beaaff" stop-opacity=".1"/>
+              </linearGradient>
+            </defs>
+            <g stroke="url(#tint)" stroke-width="1" id="waves"></g>
+          </svg>
+          <div class="vinyl">
+            <div class="record">
+              <div class="grooves"></div>
+              <div class="label">
+                <svg viewBox="0 0 160 160">
+                  <defs><path id="circle" d="M80 80m-65 0a65 65 0 1 1 130 0a65 65 0 1 1-130 0"/></defs>
+                  <text><textPath href="#circle" startOffset="25%" text-anchor="middle">MIXDECK</textPath></text>
+                  <text><textPath href="#circle" startOffset="75%" text-anchor="middle">MIXDECK</textPath></text>
+                  <path class="logo" d="M43 75v10m18.5-24v38M80 47v66m18.5-51v36M117 75v10"/>
+                  <circle cx="13" cy="80" r="2"/><circle cx="147" cy="80" r="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="cap fkey"><div>F6</div></div>
+          <div class="cap mic-key"><div><svg aria-hidden="true" class="i"><use href="#mic"/></svg></div></div>
+          <div class="cap note-key"><div><svg aria-hidden="true" class="i"><use href="#note"/></svg></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap showcase" id="features">
+      <div class="row">
+        <h2 data-t="explore">Explore MixDeck</h2>
+        <div class="tabs" role="group" data-label="features" aria-label="Features" hidden>
+          <button type="button" aria-pressed="true" data-tab="overview"><svg aria-hidden="true" class="i"><use href="#panel"/></svg><span data-t="overview">Overview</span></button>
+          <button type="button" aria-pressed="false" data-tab="hotkeys"><svg aria-hidden="true" class="i"><use href="#keyboard"/></svg><span data-t="hotkeys">Hotkeys</span></button>
+          <button type="button" aria-pressed="false" data-tab="ducking"><svg aria-hidden="true" class="i"><use href="#wave"/></svg><span data-t="ducking">Auto ducking</span></button>
+        </div>
+      </div>
+      <p class="caption" aria-live="polite" data-t="overviewText">Mix your voice and music for chat. Set a separate volume for your headphones.</p>
+      <a class="shot" href="images/mixdeck.png" aria-label="Enlarge screenshot" data-label="zoom">
+        <img id="preview" alt="MixDeck — Overview" src="images/mixdeck.png" width="2140" height="1436">
+        <span><svg aria-hidden="true" class="i"><use href="#expand"/></svg></span>
+      </a>
+      <dialog aria-label="MixDeck">
+        <form method="dialog"><button class="close" type="submit" data-label="close" aria-label="Close"><svg aria-hidden="true" class="i"><use href="#plus"/></svg></button></form>
+        <div class="zoom-area"><img alt=""></div>
+      </dialog>
+    </section>
+
+    <section class="wrap setup" id="setup">
+      <div class="row">
+        <h2 data-t="start">Play your first track</h2>
+        <a data-wiki="Installation" href="https://github.com/CovERUshKA/MixDeck/wiki/Installation"><span data-t="docs">User guide</span><svg aria-hidden="true" class="i"><use href="#external"/></svg></a>
+      </div>
+      <ol>
+        <li><h3 data-t="step1">Add your sounds</h3><p data-t="body1">Run the standalone EXE and drag files or a folder into the library. Keep “Send to mic” off to listen privately.</p></li>
+        <li><h3 data-t="step2">Connect your mic</h3><p data-t="body2">Outside a call, select your mic and open Diagnostics. If it’s compatible, connect the mic. Installing the unsigned audio effect needs admin approval and briefly restarts Windows Audio.</p></li>
+        <li><h3 data-t="step3">Check and play</h3><p data-t="body3">Run “Check signal” before joining a call. The test tone is audible to apps using that input. Select the same mic in chat, enable “Send to mic” and press play.</p></li>
+      </ol>
+    </section>
+    <section class="wrap faq" id="faq">
+      <h2 data-t="questions">Common questions</h2>
+      <div>
+        <details><summary><span data-t="q1">Do I need a virtual audio cable?</span><svg aria-hidden="true" class="i"><use href="#plus"/></svg></summary><p data-t="a1">No. MixDeckMic is a Windows audio effect that mixes tracks into one compatible microphone. Some drivers bypass effects or already use the slot. Check Diagnostics first.</p></details>
+        <details><summary><span data-t="q2">Which files can I play?</span><svg aria-hidden="true" class="i"><use href="#plus"/></svg></summary><p data-t="a2">MP3, WAV, FLAC, AAC, M4A and WMA, depending on your Windows codecs. Bring your own audio files.</p></details>
+        <details><summary><span data-t="q3">Who can hear the music?</span><svg aria-hidden="true" class="i"><use href="#plus"/></svg></summary><p data-t="a3">Every app using the processed microphone can hear the mix. Mute your mic in the chat app when you need privacy. MixDeck doesn’t save microphone recordings.</p></details>
+        <details><summary><span data-t="q4">How do I update or remove MixDeck?</span><svg aria-hidden="true" class="i"><use href="#plus"/></svg></summary><p data-t="a4">Use the update button in the player. You can turn off automatic checks. Update the audio effect separately in Diagnostics. Before deleting the EXE, open microphone settings, select Disconnect and wait for audio to return.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="#top" class="brand"><img src="mark.svg" width="36" height="36" alt="">MixDeck</a>
+      <a data-wiki="Home" href="https://github.com/CovERUshKA/MixDeck/wiki/Home"><span data-t="docs">User guide</span><svg aria-hidden="true" class="i"><use href="#external"/></svg></a>
+      <a href="https://github.com/CovERUshKA/MixDeck/releases/latest/download/SHA256SUMS.txt"><span data-t="checksums">Checksums</span></a>
+      <a data-wiki="Privacy" href="https://github.com/CovERUshKA/MixDeck/wiki/Privacy"><span data-t="privacy">Privacy</span><svg aria-hidden="true" class="i"><use href="#external"/></svg></a>
+      <a href="https://github.com/CovERUshKA/MixDeck/issues/new/choose"><span data-t="issues">Report an issue</span><svg aria-hidden="true" class="i"><use href="#external"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>
