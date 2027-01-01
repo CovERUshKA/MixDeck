@@ -12,7 +12,7 @@ The player uses C# and WPF. MixDeckMic is a user-mode Windows Audio Processing O
 | Windows SDK 10.0.26100.0 | Windows APO headers and libraries |
 | .NET desktop development workload in Visual Studio | Open and build both projects in the IDE |
 
-The first build restores NAudio 2.2.1 and project dependencies through NuGet. To build offline, prepare a local feed with all required packages and set `MIXDECK_NUGET_SOURCE` to its path before running `Build.cmd`.
+The first build restores NAudio 3.4.0 and project dependencies through NuGet. To build offline, prepare a local feed with all required packages and set `MIXDECK_NUGET_SOURCE` to its path before running `Build.cmd`.
 
 ## Build from the repository root
 

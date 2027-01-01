@@ -4,7 +4,7 @@ MixDeck includes the following components and notices.
 
 | Component | Use | Notice |
 | --- | --- | --- |
-| NAudio 2.2.1 and its audio packages | File playback, sample conversion and Windows audio APIs | [Mark Heath, MIT](MixDeck/NAudio-LICENSE.txt) |
+| NAudio 3.4.0 and its audio packages | File playback, sample conversion and Windows audio APIs | [Mark Heath, MIT](MixDeck/NAudio-LICENSE.txt) |
 | MinimalAPO | Starting point for the native MixDeckMic effect | [Original public-domain dedication](native/MinimalAPO-License.txt) |
 | .NET runtime | Included in MixDeck-Standalone.exe | [License](MixDeck/Notices/dotnet-runtime.txt) and [third-party notices](MixDeck/Notices/dotnet-third-party.txt) |
 | .NET Windows Desktop | WPF runtime in the standalone package | [License](MixDeck/Notices/windowsdesktop.txt) |

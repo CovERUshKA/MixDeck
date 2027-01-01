@@ -29,9 +29,9 @@ internal static class TrackAnalysis
                 if ((pcm || floatingPoint) && f.Channels > 0 && f.SampleRate > 0 &&
                     f.BlockAlign == f.Channels * (f.BitsPerSample / 8))
                     return wave;
-                foreach (var chunk in wave.ExtraChunks)
+                foreach (var chunk in wave.Chunks)
                     if (chunk.IdentifierAsString == "fact" && chunk.Length == 4)
-                        frames = BitConverter.ToUInt32(wave.GetChunkData(chunk));
+                        frames = BitConverter.ToUInt32(wave.Chunks.GetData(chunk));
             }
             catch (Exception ex) when (ex is FormatException or IOException or ArgumentException or InvalidDataException)
             {
@@ -156,7 +156,7 @@ internal static class TrackAnalysis
             while (remaining > 0)
             {
                 token.ThrowIfCancellationRequested();
-                int n = source.Read(buffer, 0, (int)Math.Min(remaining, buffer.Length));
+                int n = source.Read(buffer.AsSpan(0, (int)Math.Min(remaining, buffer.Length)));
                 if (n <= 0) break;
                 for (int k = 0; k < n; k++)
                 {

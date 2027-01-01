@@ -21,7 +21,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
-    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="NAudio" Version="3.4.0" />
+    <InternalsVisibleTo Include="AudioTests" />
     <EmbeddedResource Include="Languages\*.json" LogicalName="lang.%(Filename).json" WithCulture="false"/>
     <EmbeddedResource Include="..\native\MixDeckMic.dll" LogicalName="MixDeckMic.dll"/>
     <Resource Include="MixDeck.ico"/>
