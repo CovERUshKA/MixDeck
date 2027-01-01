@@ -4,11 +4,13 @@
 
 Play a sound effect, a song or a countdown through the **microphone you already use**. MixDeck blends the file with your voice on Windows. Set a hotkey for each track and trigger it without leaving your game.
 
-**New in 1.3.0** · Use your Android phone as a microphone with [VoxLane](https://coverushka.github.io/VoxLane/). MixDeck can play tracks through the same input and reduce the music level when you speak.
+Use your Android phone as a microphone with [VoxLane](https://coverushka.github.io/VoxLane/). MixDeck can play tracks through the same input and reduce the music level when you speak.
 
 **[Download for Windows x64](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe)** · [All builds and checksums](https://github.com/CovERUshKA/MixDeck/releases/latest) · [User guide](wiki/Home.md) · [Troubleshooting](wiki/Troubleshooting.md)
 
 ![English MixDeck window with a five-track library, keyboard shortcuts, microphone selection and separate voice, music and headphone controls](docs/images/mixdeck.png)
+
+**Appearance.** Use the theme control at the top of the app or website. The monitor follows the system, the sun selects light mode and the moon selects dark mode. Each app and browser saves its own choice.
 
 ## Choose a download
 

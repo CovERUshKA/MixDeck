@@ -12,8 +12,9 @@ public partial class MainWindow
 
     TextBlock Detail(string text,string color="Sub",double size=13)
     {
-        var row=new TextBlock { Text=text, Foreground=ColorOf(color), FontSize=size,
+        var row=new TextBlock { Text=text, FontSize=size,
             TextWrapping=TextWrapping.Wrap, Margin=new Thickness(0,6,0,4) };
+        Ink(row, color);
         KeyList.Children.Add(row);
         return row;
     }
@@ -62,7 +63,7 @@ public partial class MainWindow
         void Adjust(string name,int current,int min,int max,string suffix,Action<int> change)
         {
             var line=new DockPanel {Margin=new Thickness(0,12,0,4)};
-            var metric=new TextBlock {Text=current+suffix, Foreground=ColorOf("Mint"), FontWeight=FontWeights.SemiBold};
+            var metric=Ink(new TextBlock {Text=current+suffix, FontWeight=FontWeights.SemiBold}, "Mint");
             DockPanel.SetDock(metric,Dock.Right);
             line.Children.Add(metric);
             line.Children.Add(new TextBlock {Text=T(name), TextWrapping=TextWrapping.Wrap});

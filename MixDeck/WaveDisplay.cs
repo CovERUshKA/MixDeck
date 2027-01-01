@@ -11,12 +11,17 @@ namespace MixDeck;
 
 public sealed class WaveDisplay : FrameworkElement
 {
-    private static readonly Pen Played = Stroke(0x59, 0xE3, 0xB0, 3);
-    private static readonly Pen Remaining = Stroke(0x60, 0x6B, 0x80, 3);
-    private static readonly Pen Empty = Stroke(0x4D, 0x57, 0x6A, 2);
-    private static readonly Pen Head = Stroke(0xFF, 0xFF, 0xFF, 2);
-    private static readonly Pen Hover = Stroke(0xBE, 0xF9, 0xE4, 1);
-    private static readonly Pen FocusRing = Stroke(0x59, 0xE3, 0xB0, 1);
+    private Pen Played = null!, Remaining = null!, Empty = null!, Head = null!, Hover = null!, FocusRing = null!;
+    internal void RefreshColors()
+    {
+        Played = Stroke("Mint", 3);
+        Remaining = Stroke("WaveRemaining", 3);
+        Empty = Stroke("WaveEmpty", 2);
+        Head = Stroke("TipText", 2);
+        Hover = Stroke("WaveHover", 1);
+        FocusRing = Stroke("Mint", 1);
+        InvalidateVisual();
+    }
 
     private StreamGeometry? wave;
     private Size waveSize;
@@ -67,9 +72,9 @@ public sealed class WaveDisplay : FrameworkElement
 
     private static double Unit(double p) => double.IsFinite(p) ? Math.Clamp(p, 0, 1) : 0;
 
-    private static Pen Stroke(byte r, byte g, byte b, double size)
+    private Pen Stroke(string resource, double size)
     {
-        var pen = new Pen(new SolidColorBrush(Color.FromRgb(r, g, b)), size)
+        var pen = new Pen((Brush)FindResource(resource), size)
         {
             StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round
         };
@@ -116,6 +121,7 @@ public sealed class WaveDisplay : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        if (Played == null) RefreshColors();
         double w = ActualWidth, h = ActualHeight;
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
         if (w < 4 || h < 6) return;
@@ -161,8 +167,6 @@ public sealed class WaveDisplay : FrameworkElement
             Placement = PlacementMode.Relative,
             PlacementTarget = this,
             VerticalOffset = -30,
-            Background = new SolidColorBrush(Color.FromRgb(0x2A, 0x32, 0x41)),
-            Foreground = Brushes.White,
             BorderThickness = new Thickness(0),
             Padding = new Thickness(8, 4, 8, 4),
             FontSize = 12,

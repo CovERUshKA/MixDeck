@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- Choose System, Light or Dark in the Windows app and on the website. System follows changes on the device. The app and browser remember their choices independently.
+- Added a light palette alongside the original dark theme. The theme selector is localized in all ten languages.
+
 ## 1.3.0
 
 - MixDeck and [VoxLane](https://coverushka.github.io/VoxLane/) can send a track and phone audio to one Windows microphone at the same time. Other local apps can join through the [SharedMic SDK](https://github.com/CovERUshKA/VoxLane/tree/main/SDK).

@@ -72,13 +72,6 @@ public sealed class CoverArt : FrameworkElement
 public sealed class LevelMeter : FrameworkElement
 {
     private double value;
-    private static Brush Ink(byte a,byte b,byte c)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(a,b,c));
-        brush.Freeze();
-        return brush;
-    }
-    static readonly Brush Off=Ink(53,61,75), On=Ink(89,227,176), High=Ink(241,201,125), Hot=Ink(246,131,117);
     public void Update(double current)
     {
         var next = Math.Max(value*.82,Math.Clamp(current,0,1));
@@ -89,9 +82,13 @@ public sealed class LevelMeter : FrameworkElement
     }
     protected override void OnRender(DrawingContext dc)
     {
+        var off = (Brush)FindResource("MeterBase");
+        var on = (Brush)FindResource("Mint");
+        var high = (Brush)FindResource("MeterHigh");
+        var hot = (Brush)FindResource("MeterPeak");
         int count=36;
         double w=ActualWidth/count;
         for(int i=0;i<count;++i)
-            dc.DrawRoundedRectangle(i>=Math.Sqrt(value)*count?Off:i<26?On:i<33?High:Hot,null,new Rect(i*w,0,Math.Max(1,w-2),ActualHeight),1.2,1.2);
+            dc.DrawRoundedRectangle(i>=Math.Sqrt(value)*count?off:i<26?on:i<33?high:hot,null,new Rect(i*w,0,Math.Max(1,w-2),ActualHeight),1.2,1.2);
     }
 }

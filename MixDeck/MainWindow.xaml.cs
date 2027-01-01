@@ -18,7 +18,7 @@ public partial class MainWindow : Window
 {
     readonly AudioEngine engine=new();
     readonly MicBridge bridge=new();
-    readonly Options prefs=Options.Read();
+    readonly Options prefs;
     readonly ObservableCollection<Song> list=new();
     readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(50)};
     readonly DispatcherTimer toastTimer=new(){Interval=TimeSpan.FromSeconds(4)};
@@ -34,19 +34,31 @@ public partial class MainWindow : Window
     static readonly Geometry Bars=Geometry.Parse("M 0 0 H 5 V 16 H 0 Z M 9 0 H 14 V 16 H 9 Z");
     static readonly string[] Formats={".mp3",".wav",".flac",".m4a",".aac",".wma"};
     static readonly StringComparer Paths=StringComparer.OrdinalIgnoreCase;
-    Brush ColorOf(string key)=>(Brush)FindResource(key);
+    static TextBlock Ink(TextBlock text, string key)
+    {
+        text.SetResourceReference(TextBlock.ForegroundProperty, key);
+        return text;
+    }
     AudioDevice? Input=>MicDevice.SelectedItem as AudioDevice;
     AudioDevice? Output=>MonitorDevice.SelectedItem as AudioDevice;
-    public MainWindow(string[] args)
+    public MainWindow(string[] args) : this(args, Options.Read()) { }
+
+    internal MainWindow(string[] args, Options options)
     {
+        prefs=options;
         initial=args;
+        Appearance.Apply(prefs.Theme);
         var language=L.Use(prefs.Language);
         InitializeComponent();
+        ApplyTheme(prefs.Theme);
+        Appearance.Watch(this, () => prefs.Theme, () => ApplyTheme("system"));
+        SizeChanged += (_, e) => HeaderWidth(e.NewSize.Width);
         LanguageChoice.ItemsSource=L.Languages;
         LanguageChoice.SelectedItem=language;
         var area=SystemParameters.WorkArea;
         Width=Math.Min(Width,area.Width-16);
         Height=Math.Min(Height,area.Height-18);
+        HeaderWidth(Width);
         StateChanged+=(_,_)=>{
             Page.Margin=WindowState==WindowState.Maximized?new Thickness(7):new Thickness(0);
             MaxBtn.Content=WindowState==WindowState.Maximized?"\uE923":"\uE922";
@@ -59,6 +71,30 @@ public partial class MainWindow : Window
         toastTimer.Tick+=(_,_)=>{Toast.Visibility=Visibility.Collapsed; toastTimer.Stop();};
         saveTimer.Tick+=(_,_)=>Save();
     }
+    void HeaderWidth(double width)
+    {
+        UpdateCaption.Visibility = width < 1040 ? Visibility.Collapsed : Visibility.Visible;
+        HotkeysCaption.Visibility = width < 935 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    internal void ApplyTheme(string mode)
+    {
+        prefs.Theme = Appearance.Normalize(mode);
+        Appearance.Apply(prefs.Theme);
+        var selected = prefs.Theme switch { "light" => ThemeLight, "dark" => ThemeDark, _ => ThemeSystem };
+        selected.IsChecked = true;
+        Wave.RefreshColors();
+        OutputPeak.InvalidateVisual();
+    }
+
+    void ThemeChanged(object sender, RoutedEventArgs e)
+    {
+        if (!ready || closing || sender is not RadioButton { IsChecked: true, Tag: string mode } || mode == prefs.Theme)
+            return;
+        ApplyTheme(mode);
+        Save();
+    }
+
     void LanguageChanged(object sender,SelectionChangedEventArgs e)
     {
         if(!ready || LanguageChoice.SelectedItem is not L.Locale language)return;
@@ -174,8 +210,8 @@ public partial class MainWindow : Window
         if(RouteState.Text!=state)
         {
             RouteState.Text=state;
-            StatusLight.Fill=probing ? ColorOf("Violet") : !hasRoute|| !sending?ColorOf("Sub"):
-                play&&!mixed ? Brushes.SandyBrown:ColorOf("Mint");
+            StatusLight.SetResourceReference(System.Windows.Shapes.Shape.FillProperty,
+                probing ? "Violet" : !hasRoute || !sending ? "Sub" : play && !mixed ? "Warning" : "Mint");
         }
         OutputPeak.Update(active ? bridge.Peak : 0);
         var duck=mixed && prefs.AutoDuck ? bridge.DuckGain : 1f;
@@ -398,8 +434,9 @@ public partial class MainWindow : Window
     void RepeatClick(object sender,RoutedEventArgs e){ engine.Loop=!engine.Loop;LoopStyle();SaveLater(); }
     void LoopStyle()
     {
-        LoopBtn.Foreground=engine.Loop?ColorOf("Mint"):ColorOf("Sub");
-        LoopBtn.Background=engine.Loop?new SolidColorBrush(Color.FromArgb(36,89,227,176)):Brushes.Transparent;
+        LoopBtn.SetResourceReference(Control.ForegroundProperty, engine.Loop ? "Mint" : "Sub");
+        if(engine.Loop) LoopBtn.SetResourceReference(Control.BackgroundProperty, "LoopTint");
+        else LoopBtn.Background=Brushes.Transparent;
         LoopBtn.ToolTip=engine.Loop?T("LoopOn"):T("Loop");
     }
     void Minimize(object s,RoutedEventArgs e)=>WindowState=WindowState.Minimized;

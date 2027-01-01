@@ -225,19 +225,19 @@ public partial class MainWindow
         void Hint(string key,string action)
         {
             var line=new DockPanel{Margin=new Thickness(0,4,0,4)};
-            line.Children.Add(new TextBlock{Text=key,Width=153,TextWrapping=TextWrapping.Wrap,Foreground=ColorOf("Mint"),FontWeight=FontWeights.SemiBold});
+            line.Children.Add(Ink(new TextBlock{Text=key,Width=153,TextWrapping=TextWrapping.Wrap,FontWeight=FontWeights.SemiBold}, "Mint"));
             line.Children.Add(new TextBlock{Text=action,TextWrapping=TextWrapping.Wrap});
             KeyList.Children.Add(line);
         }
         Hint(T("TrackKey"),T("RestartTrack"));
         Hint("Ctrl + Alt + 0",T("StopMusic"));
-        KeyList.Children.Add(new TextBlock{Text=T("InWindow"),Foreground=ColorOf("Sub"),Margin=new Thickness(0,14,0,7)});
+        KeyList.Children.Add(Ink(new TextBlock{Text=T("InWindow"),Margin=new Thickness(0,14,0,7)}, "Sub"));
         Hint(T("Space"),T("PlayPause"));
         Hint("Esc",T("StopSearch"));
         Hint("Ctrl + O",T("AddFiles"));
         Hint("Ctrl + F",T("Search"));
         Hint(T("Arrows"),T("Seek"));
-        KeyList.Children.Add(new TextBlock{Text=T("KeysHelp"),TextWrapping=TextWrapping.Wrap,FontSize=13,Foreground=ColorOf("Sub"),Margin=new Thickness(0,13,0,0)});
+        KeyList.Children.Add(Ink(new TextBlock{Text=T("KeysHelp"),TextWrapping=TextWrapping.Wrap,FontSize=13,Margin=new Thickness(0,13,0,0)}, "Sub"));
     }
     void KeyInput(object s,KeyEventArgs e)
     {
@@ -249,6 +249,7 @@ public partial class MainWindow
             else if(!Overlay.IsKeyboardFocusWithin)e.Handled=true;
             return;
         }
+        if(ThemeOptions.IsKeyboardFocusWithin && e.Key is Key.Space or Key.Left or Key.Right or Key.Up or Key.Down)return;
         if(MicDevice.IsDropDownOpen||MonitorDevice.IsDropDownOpen||LanguageChoice.IsDropDownOpen)return;
         if(e.Key==Key.Escape && Wave.IsMouseCaptured)return;
         if(e.Key==Key.Escape)

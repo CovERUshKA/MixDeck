@@ -1,4 +1,8 @@
 {
+  "Theme": "テーマ",
+  "ThemeSystem": "Windows の設定に合わせる",
+  "ThemeLight": "ライトテーマ",
+  "ThemeDark": "ダークテーマ",
   "MicChanged": "マイクが変更されました。デバイス一覧を更新してください。",
   "Restart": "変更を反映するには Windows を再起動してください。",
   "AlreadyOpen": "MixDeck は起動済みです。タスクバーから開いてください。",

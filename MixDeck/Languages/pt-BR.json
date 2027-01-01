@@ -1,4 +1,8 @@
 {
+  "Theme": "Tema",
+  "ThemeSystem": "Usar o tema do Windows",
+  "ThemeLight": "Tema claro",
+  "ThemeDark": "Tema escuro",
   "MicChanged": "O microfone mudou. Atualize a lista de dispositivos.",
   "Restart": "Reinicie o Windows para aplicar as alterações.",
   "AlreadyOpen": "O MixDeck já está aberto. Selecione-o na barra de tarefas.",

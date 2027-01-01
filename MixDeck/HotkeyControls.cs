@@ -88,7 +88,7 @@ public partial class MainWindow
     void KeyMessage(string text,bool warning=false)
     {
         KeyStatus.Text=text;
-        KeyStatus.Foreground=warning?Brushes.SandyBrown:ColorOf("Sub");
+        Ink(KeyStatus, warning ? "Warning" : "Sub");
     }
     void RejectShortcut(string text)
     {

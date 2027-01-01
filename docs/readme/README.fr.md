@@ -10,6 +10,8 @@ Si vous avez installé MixDeck avec le MSI, fermez le lecteur et lancez la nouve
 
 ![Bibliothèque, lecteur et mixage dans l’interface anglaise de MixDeck](../images/mixdeck.png)
 
+**Apparence.** Choisissez le thème en haut de l’application ou du site. L’écran suit le système, le soleil active le thème clair et la lune le thème sombre. Chaque application et le navigateur enregistrent leur propre choix.
+
 ## Connecter le micro et tester le signal
 
 1. Terminez vos appels et ouvrez le fichier EXE. MixDeck démarre en anglais. En haut de la fenêtre, choisissez **English → Français**.

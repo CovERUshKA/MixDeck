@@ -23,7 +23,10 @@ public partial class App : Application
         {
             try
             {
-                _=new MainWindow([]);
+                var check = new MainWindow([], new Options());
+                check.ApplyTheme("light");
+                check.ApplyTheme("dark");
+                check.ApplyTheme("system");
                 using var module=typeof(App).Assembly.GetManifestResourceStream("MixDeckMic.dll");
                 Shutdown(module?.Length>10000 && L.Read("ru").ContainsKey("MixerBusy") ? 0 : 2);
             }
@@ -41,7 +44,7 @@ public partial class App : Application
             catch
             {
                 L.Use(Options.Read().Language);
-                MessageBox.Show(T("UpdateFailed"),"MixDeck",MessageBoxButton.OK,MessageBoxImage.Warning);
+                Appearance.Notice(T("UpdateFailed"));
                 Shutdown(1);
             }
             return;
@@ -68,8 +71,7 @@ public partial class App : Application
             }
             catch(Exception ex)
             {
-                MessageBox.Show(rc==2 ? T("Restart")+"\n\n"+ex.Message : ex.Message,
-                    "MixDeck",MessageBoxButton.OK,MessageBoxImage.Warning);
+                Appearance.Notice(rc==2 ? T("Restart")+"\n\n"+ex.Message : ex.Message);
                 if(rc==0) rc=1;
             }
             Shutdown(rc);
@@ -80,7 +82,7 @@ public partial class App : Application
         if(!primary)
         {
             L.Use(Options.Read().Language);
-            MessageBox.Show(T("AlreadyOpen"),"MixDeck");
+            Appearance.Notice(T("AlreadyOpen"));
             Shutdown(); return;
         }
         var window=new MainWindow(e.Args);

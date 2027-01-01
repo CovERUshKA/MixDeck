@@ -2,12 +2,12 @@ using static MixDeck.L;
 using System.IO;
 using System.Text.Json;
 using System.ComponentModel;
-using System.Windows.Media;
 
 namespace MixDeck;
 
 internal sealed class Options
 {
+    public string Theme { get; set; }="system";
     public string Language { get; set; }="en";
     public List<string> Files { get; set; } = new();
     public string? Selected { get; set; }
@@ -77,14 +77,9 @@ internal sealed class Song : INotifyPropertyChanged
         : Binding==null ? T("AssignHint") : T("ChangeHint",Shortcut);
     public string Glyph {get=>glyph;set{if(value!=glyph){glyph=value;Notify(nameof(Glyph));}}}
     public int Theme {get;}
-    public Brush Tone {get;}
-    public Brush Tile {get;}
     public Song(string file,int n)
     {
         File=file;Theme=n%5;
-        Color c=(Color)ColorConverter.ConvertFromString(new[]{"#59E3B0","#BEA8FF","#F8B096","#99B4FF","#EBA0CE"}[Theme]);
-        Tone=new SolidColorBrush(c);
-        Tile=new SolidColorBrush(Color.FromArgb(29,c.R,c.G,c.B));
     }
     void Notify(string prop) => PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(prop));
     public static string Clock(double t)

@@ -6,6 +6,8 @@ Spielen Sie Musik und kurze Sounds direkt über Ihr gewohntes Mikrofon ab. Der W
 
 ![Bibliothek und Mixer in der englischen Oberfläche](../images/mixdeck.png)
 
+**Design.** Oben in der App und auf der Website lässt sich das Design wählen. Der Monitor übernimmt die Systemeinstellung, die Sonne steht für hell und der Mond für dunkel. Apps und Browser speichern die Auswahl getrennt.
+
 ## Download für Windows 10 und 11 x64
 
 Wählen Sie eine der beiden Dateien. Beide enthalten das Mikrofonmodul.

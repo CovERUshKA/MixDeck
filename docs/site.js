@@ -21,6 +21,7 @@ function changeLanguage(code) {
   $('#lang-code').textContent = lang.slice(0, 2).toUpperCase();
   for (const item of $$('[data-t]')) item.textContent = text[item.dataset.t];
   for (const item of $$('[data-label]')) item.setAttribute('aria-label', text[item.dataset.label]);
+  for (const input of document.querySelectorAll('.theme-switch input')) input.title = input.getAttribute('aria-label');
   for (const link of $$('[data-wiki]')) {
     let path = link.dataset.wiki;
     if (lang === 'ru') path += '-ru';
@@ -46,15 +47,22 @@ language.addEventListener('change', () => {
   try { localStorage.setItem('mixdeck-language', language.value); } catch { /* Storage disabled */ }
 });
 
+function showScreenshot() {
+  const suffix = document.documentElement.dataset.theme === 'light' ? '-light.png' : '.png';
+  preview.src = 'images/' + screens[selected] + suffix;
+  $('.shot').href = preview.src;
+  if (modal.open) modal.querySelector('img').src = preview.src;
+}
+window.addEventListener('themechange', showScreenshot);
+showScreenshot();
 $('.tabs').hidden = false;
 for (const tab of $$('[data-tab]')) {
   tab.addEventListener('click', () => {
     selected = tab.dataset.tab;
     const text = translations[language.value];
     for (const item of $$('[data-tab]')) item.setAttribute('aria-pressed', String(item === tab));
-    preview.src = 'images/' + screens[selected] + '.png';
+    showScreenshot();
     preview.alt = 'MixDeck — ' + text[selected];
-    $('.shot').href = preview.src;
     caption.dataset.t = selected + 'Text';
     caption.textContent = text[caption.dataset.t];
   });

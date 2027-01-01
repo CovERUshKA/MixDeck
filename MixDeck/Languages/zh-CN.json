@@ -1,4 +1,8 @@
 {
+  "Theme": "主题",
+  "ThemeSystem": "跟随 Windows 主题",
+  "ThemeLight": "浅色主题",
+  "ThemeDark": "深色主题",
   "MicChanged": "麦克风已更改。请刷新设备列表。",
   "Restart": "请重启 Windows 以完成设置。",
   "AlreadyOpen": "MixDeck 已在运行。请从任务栏打开。",

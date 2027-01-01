@@ -57,6 +57,16 @@ foreach(var s in oldList.AsEnumerable().Reverse())
 var duplicates=new DefaultBindings([],new(){["a"]=Hotkey.Default(2),["b"]=Hotkey.Default(2),["c"]=Hotkey.Stop,["d"]=new Hotkey(999,0)});
 check(duplicates.ForFile("a",0)==Hotkey.Default(2) && duplicates.ForFile("b",1)==null && duplicates.ForFile("c",2)==null && duplicates.ForFile("d",3)==null,"reject invalid, duplicate, reserved");
 Console.WriteLine("PASS: existing 27-track library, clear, reassign, reload, duplicate and reserved cases");
+var legacy = JsonSerializer.Deserialize<Options>("""{"Language":"ru","Files":["one.wav"]}""")!;
+check(legacy.Theme == "system", "existing libraries follow Windows by default");
+foreach (string mode in new[] { "dark", "light", "system" })
+{
+    legacy.Theme = mode;
+    var roundTrip = JsonSerializer.Deserialize<Options>(JsonSerializer.Serialize(legacy))!;
+    check(roundTrip.Theme == mode && roundTrip.Language == "ru" && roundTrip.Files.SequenceEqual(["one.wav"]),
+        "theme preference preserves library and language");
+}
+Console.WriteLine("PASS: theme defaults and persistence");
 var en=L.Read("en");
 check(en.Count>150 && new Options().Language=="en","English default");
 foreach(var item in L.Languages)

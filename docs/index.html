@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MixDeck — Soundboard for Windows</title>
   <meta name="description" content="Play music and sound effects through the microphone you already use. Trigger any track with a hotkey, even in the middle of a game.">
-  <meta name="theme-color" content="#090b10">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f9fbfd" data-light="#f9fbfd" data-dark="#090b10">
+  <script src="theme.js"></script>
   <meta property="og:title" content="MixDeck — Soundboard for Windows">
   <meta property="og:description" content="Play music and sound effects through the microphone you already use. Trigger any track with a hotkey, even in the middle of a game.">
   <meta property="og:image" content="https://coverushka.github.io/MixDeck/images/mixdeck.png">
@@ -41,6 +43,20 @@
         <a href="#faq"><span data-t="faq">FAQ</span></a>
       </nav>
       <div class="tools">
+        <div class="theme-switch" role="radiogroup" aria-label="Site theme" data-label="theme" hidden>
+          <label>
+            <input type="radio" name="theme" value="system" data-label="themeSystem" aria-label="Use system theme" checked>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2.25"/><path d="M12 17v4m-4 0h8"/></svg>
+          </label>
+          <label>
+            <input type="radio" name="theme" value="light" data-label="themeLight" aria-label="Light theme">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+          </label>
+          <label>
+            <input type="radio" name="theme" value="dark" data-label="themeDark" aria-label="Dark theme">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 14.2A9.2 9.2 0 0 1 9.8 3.1a9.2 9.2 0 1 0 11.1 11.1Z"/></svg>
+          </label>
+        </div>
         <label id="language" hidden>
           <svg aria-hidden="true" class="i"><use href="#globe"/></svg><span id="lang-code">EN</span><svg aria-hidden="true" class="i"><use href="#down"/></svg>
           <select aria-label="Language" data-label="language">

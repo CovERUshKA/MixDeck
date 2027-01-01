@@ -1,5 +1,9 @@
 const translations = {
   "en": {
+    "theme": "Site theme",
+    "themeSystem": "Use system theme",
+    "themeLight": "Light theme",
+    "themeDark": "Dark theme",
     "title": "MixDeck — Soundboard for Windows",
     "features": "Features",
     "setup": "Setup",
@@ -46,6 +50,10 @@ const translations = {
     "checksums": "Checksums"
   },
   "ru": {
+    "theme": "Тема сайта",
+    "themeSystem": "Как в системе",
+    "themeLight": "Светлая тема",
+    "themeDark": "Тёмная тема",
     "title": "MixDeck — саундборд для Windows",
     "features": "Возможности",
     "setup": "Настройка",
@@ -92,6 +100,10 @@ const translations = {
     "checksums": "Контрольные суммы"
   },
   "de": {
+    "theme": "Darstellung",
+    "themeSystem": "Systemeinstellung übernehmen",
+    "themeLight": "Helles Design",
+    "themeDark": "Dunkles Design",
     "title": "MixDeck — Soundboard für Windows",
     "features": "Funktionen",
     "setup": "Einrichtung",
@@ -138,6 +150,10 @@ const translations = {
     "checksums": "Prüfsummen"
   },
   "es": {
+    "theme": "Tema del sitio",
+    "themeSystem": "Usar el tema del sistema",
+    "themeLight": "Tema claro",
+    "themeDark": "Tema oscuro",
     "title": "MixDeck — Panel de sonidos para Windows",
     "features": "Funciones",
     "setup": "Configuración",
@@ -184,6 +200,10 @@ const translations = {
     "checksums": "Sumas de verificación"
   },
   "fr": {
+    "theme": "Thème du site",
+    "themeSystem": "Suivre le système",
+    "themeLight": "Thème clair",
+    "themeDark": "Thème sombre",
     "title": "MixDeck — Boîte à sons pour Windows",
     "features": "Fonctions",
     "setup": "Installation",
@@ -230,6 +250,10 @@ const translations = {
     "checksums": "Sommes de contrôle"
   },
   "pt-BR": {
+    "theme": "Tema do site",
+    "themeSystem": "Usar tema do sistema",
+    "themeLight": "Tema claro",
+    "themeDark": "Tema escuro",
     "title": "MixDeck — Painel de sons para Windows",
     "features": "Recursos",
     "setup": "Configuração",
@@ -276,6 +300,10 @@ const translations = {
     "checksums": "Somas de verificação"
   },
   "uk": {
+    "theme": "Тема сайту",
+    "themeSystem": "Як у системі",
+    "themeLight": "Світла тема",
+    "themeDark": "Темна тема",
     "title": "MixDeck — саундборд для Windows",
     "features": "Можливості",
     "setup": "Налаштування",
@@ -322,6 +350,10 @@ const translations = {
     "checksums": "Контрольні суми"
   },
   "zh-CN": {
+    "theme": "网站主题",
+    "themeSystem": "跟随系统",
+    "themeLight": "浅色主题",
+    "themeDark": "深色主题",
     "title": "MixDeck — Windows 音效板",
     "features": "功能",
     "setup": "设置",
@@ -368,6 +400,10 @@ const translations = {
     "checksums": "校验和"
   },
   "ja": {
+    "theme": "サイトのテーマ",
+    "themeSystem": "システム設定に合わせる",
+    "themeLight": "ライトテーマ",
+    "themeDark": "ダークテーマ",
     "title": "MixDeck — Windows 用サウンドボード",
     "features": "機能",
     "setup": "初期設定",
@@ -414,6 +450,10 @@ const translations = {
     "checksums": "チェックサム"
   },
   "ko": {
+    "theme": "웹사이트 테마",
+    "themeSystem": "시스템 설정 사용",
+    "themeLight": "라이트 테마",
+    "themeDark": "다크 테마",
     "title": "MixDeck — Windows용 사운드보드",
     "features": "기능",
     "setup": "설정",

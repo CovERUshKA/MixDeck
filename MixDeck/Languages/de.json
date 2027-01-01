@@ -1,4 +1,8 @@
 {
+  "Theme": "Design",
+  "ThemeSystem": "Windows-Design verwenden",
+  "ThemeLight": "Helles Design",
+  "ThemeDark": "Dunkles Design",
   "MicChanged": "Das Mikrofon hat sich geändert. Aktualisieren Sie die Geräteliste.",
   "Restart": "Starten Sie Windows neu, um die Änderungen zu übernehmen.",
   "AlreadyOpen": "MixDeck ist bereits geöffnet. Wählen Sie es in der Taskleiste aus.",
