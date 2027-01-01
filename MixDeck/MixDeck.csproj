@@ -13,12 +13,14 @@
     <DebugType Condition="'$(Configuration)'=='Release'">none</DebugType>
     <DebugSymbols Condition="'$(Configuration)'=='Release'">false</DebugSymbols>
     <AssemblyName>MixDeck</AssemblyName>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
+    <DefineConstants>$(DefineConstants);MIX_AUTOSTART</DefineConstants>
     <Product>MixDeck</Product>
     <DefineConstants Condition="'$(SelfContained)'=='true'">$(DefineConstants);MIXDECK_STANDALONE</DefineConstants>
     <Description>Soundboard and microphone mixer for voice chat</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
     <PackageReference Include="NAudio" Version="2.2.1" />
     <EmbeddedResource Include="Languages\*.json" LogicalName="lang.%(Filename).json" WithCulture="false"/>
     <EmbeddedResource Include="..\native\MixDeckMic.dll" LogicalName="MixDeckMic.dll"/>

@@ -238,6 +238,8 @@ summary::-webkit-details-marker { display: none }
 summary:hover, summary .i { color: var(--mint) }
 details[open] .i { transform: rotate(45deg) }
 details p { margin: -3px 30px 24px 0 }
+details p a { display: inline; color: var(--mint); text-decoration: underline; text-underline-offset: .2em }
+details p a:hover { color: #fff }
 footer { border-top: 1px solid var(--line) }
 footer .wrap { flex-wrap: wrap; gap: 18px 34px; padding-block: 40px; font-size: 14px; color: var(--sub) }
 footer .brand { margin-right: auto; font-size: 21px }

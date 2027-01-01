@@ -16,6 +16,8 @@ Play an audio file through the microphone you already use in a game or voice cha
 
 **Talking over music?** Enable [Auto ducking](Usage.md) to reduce the music your listeners hear while you speak. Your headphones stay at their own level.
 
+**Using your phone?** [VoxLane](https://coverushka.github.io/VoxLane/) and MixDeck 1.3.0 can use [the same microphone](Usage.md) at the same time.
+
 **Coming from 1.1?** The [player and microphone effect update separately](Installation.md). MixDeck automatically checks for stable releases by default. If a version badge appears in the upper right, click it and choose **Download → Install and restart** when ready. To enable ducking on an older module, choose **Diagnostics → Update module** outside a call.
 
 **Hardware coverage.** Version 1.1 passed an end-to-end test on Windows 11 x64 with WO Mic Device. The player sent a 44.1 kHz WAV file to the 48 kHz microphone input. Version 1.2 has passed automated tests and still needs verification on a live microphone. Drivers and voice chat filters can affect the result.

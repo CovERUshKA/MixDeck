@@ -26,35 +26,7 @@ static class UpgradeTests
         var dir=Directory.CreateTempSubdirectory("MixDeck-test-");
         try
         {
-            foreach(var length in new[]{MicBridge.Length,MicBridge.LegacyLength})
-            {
-                string buffer=Path.Combine(dir.FullName,"test-"+length+".dat");
-                File.WriteAllBytes(buffer,new byte[length]);
-                using var bridge=new MicBridge();
-                bridge.Connect(buffer);
-                Check(bridge.SupportsDucking==(length==65608),"Bridge version");
-                bridge.SetDucking(true,70,-38);
-                bridge.Enable(true);
-                bridge.Push([.3f,.5f],0,2);
-                byte[] Snapshot()
-                {
-                    using var reader=new FileStream(buffer,FileMode.Open,FileAccess.Read,FileShare.ReadWrite | FileShare.Delete);
-                    byte[] snapshot=new byte[reader.Length];
-                    reader.ReadExactly(snapshot);
-                    return snapshot;
-                }
-                var data=Snapshot();
-                Check(BitConverter.ToSingle(data,64)==.4f,"Ring unchanged");
-                bridge.Flush();
-                var flushed=Snapshot();
-                Check(BitConverter.ToSingle(flushed,64)==0 && flushed.Length==length,"Flush");
-                if(length==65608)
-                {
-                    Check(BitConverter.ToInt32(flushed,65600)==(70|(38<<8)),"Duck options");
-                    bridge.SetDucking(false,70,-38);
-                    Check(BitConverter.ToInt32(Snapshot(),65600)==0,"Probe bypass");
-                }
-            }
+            SharedBridgeTests.Run(dir);
             // Exercise the file swap using a copy of the test host. Nothing runs.
             string player=Path.Combine(dir.FullName,"MixDeck copy.exe");
             var job=new UpdateInstaller(player);

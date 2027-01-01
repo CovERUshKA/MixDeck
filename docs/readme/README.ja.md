@@ -13,6 +13,8 @@ Windows 10 / 11（x64）用です。次のいずれかを選んでください�
 - [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) — ランタイム同梱版です。迷ったらこちらを選んでください。
 - [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) — .NET 10 Desktop Runtime（x64）がある場合に使える軽量版です。
 
+MSI でインストールした場合は、MixDeck を終了して新版の [MixDeck-Setup.msi](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) を実行すると更新できます。
+
 どちらもマイク用のオーディオ効果 MixDeckMic を内蔵しています。**マイクの接続に使った EXE は保管してください。** モジュールを削除する際に必要です。
 
 ## マイクに音楽を送る
@@ -31,12 +33,18 @@ Windows 10 / 11（x64）用です。次のいずれかを選んでください�
 
 最初の 9 件の初期設定は **Ctrl+Alt+1～9** です。10 件目以降にもキーを設定できます。最小化中もホットキーで曲を先頭から再生でき、**Ctrl+Alt+0** で停止できます。文字キーを単独で割り当てると、他のアプリで入力中にも反応します。
 
+## VoxLane でスマートフォンのマイクを使うには？
+
+[VoxLane](https://coverushka.github.io/VoxLane/)、MixDeck 1.3.0 以降、通話アプリのすべてで、MixDeckMic の効果（APO）を設定した同じマイクを選びます。MixDeck で「マイク送信」と「自動ダッキング」をオンにすると、VoxLane で処理した声に合わせて、話している間だけ音楽が小さくなります。
+
+[SharedMic SDK](https://github.com/CovERUshKA/VoxLane/tree/main/SDK)
+
 ## 制限と削除方法
 
 - Windows でデコード可能な MP3、WAV、FLAC、M4A、AAC、WMA に対応します。ファイルの移動後は再度追加してください。
 - 接続できるマイクは一度に 1 台です。ドライバーや録音モードによっては効果を利用できません。テストに成功しても音楽が途切れる場合は、通話アプリのノイズ抑制や自動ゲイン調整を確認してください。
 - 再生を止めると声の音量は元に戻ります。声を聞かせたくないときは、通話アプリ側でマイクをミュートしてください。
-- 削除の前に、接続に使った EXE を起動し、**マイク → ⚙ → 切断** を選んで承認します。音声が戻ってからアプリを閉じ、EXE を削除してください。設定とキーの割り当ては `%LOCALAPPDATA%\MixDeck\library.json` に保存されます。
+- VoxLane などのアプリで効果を引き続き使う場合は接続を維持してください。不要になった場合は **マイク → ⚙ → 切断** を選んで承認します。音声が戻ってからアプリを閉じ、EXE を削除してください。設定とキーの割り当ては `%LOCALAPPDATA%\MixDeck\library.json` に保存されます。
 
 ## 1.2.0 の新機能
 

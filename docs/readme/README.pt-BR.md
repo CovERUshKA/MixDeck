@@ -6,6 +6,8 @@ Toque músicas e efeitos sonoros junto com a sua voz no **Windows 10 ou 11 x64**
 
 **[Baixar MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe)** com .NET incluído · [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) para quem já tem o .NET Desktop Runtime 10 x64.
 
+Se você instalou o MixDeck via MSI, feche o player e execute o novo [MixDeck-Setup.msi](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) para atualizar.
+
 ![Biblioteca, player e mixer do MixDeck em inglês](../images/mixdeck.png)
 
 ## Conecte o microfone e teste o sinal
@@ -24,6 +26,12 @@ Clique duas vezes em uma faixa para ouvi-la desde o início. Quando você inicia
 
 Clique no botão de teclado ao lado da duração, pressione uma tecla ou combinação e clique em **Salvar**. O atalho reinicia a faixa mesmo com o MixDeck minimizado. As nove primeiras faixas recebem os atalhos de **Ctrl+Alt+1** a **Ctrl+Alt+9** por padrão. Você pode trocar esses atalhos e criar outros para as demais faixas. A cor laranja indica um conflito. Para parar a música, use **Ctrl+Alt+0** ou **Esc** na janela do player.
 
+## Como uso o microfone do celular com o VoxLane?
+
+Selecione o mesmo microfone com o efeito MixDeckMic (APO) no [VoxLane](https://coverushka.github.io/VoxLane/), no MixDeck 1.3.0 ou posterior e no chat. No MixDeck, ative “Enviar ao microfone” e “Atenuação automática”. O MixDeck usa a voz processada pelo VoxLane para baixar o volume da música quando você fala.
+
+[SharedMic SDK](https://github.com/CovERUshKA/VoxLane/tree/main/SDK)
+
 ## Compatibilidade e privacidade
 
 - O MixDeck se conecta a um microfone por vez. O driver precisa aceitar os aprimoramentos de áudio do Windows e ter espaço para o efeito. O MixDeck preserva os efeitos existentes.
@@ -32,7 +40,7 @@ Clique no botão de teclado ao lado da duração, pressione uma tecla ou combina
 
 ## Antes de remover o MixDeck
 
-Guarde o EXE usado para conectar o módulo. Abra esse mesmo arquivo, clique em **Microfone → ⚙ → Desconectar** e confirme a solicitação do Windows. Espere o áudio voltar antes de fechar o MixDeck e excluir o EXE. Se você só apagar o arquivo, o efeito continuará registrado.
+Se o VoxLane ou outro aplicativo ainda usar o efeito, mantenha-o conectado. Se não precisar mais dele, clique em **Microfone → ⚙ → Desconectar** e confirme a solicitação do Windows. Espere o áudio voltar antes de fechar o MixDeck e excluir o EXE.
 
 ## Novidades da versão 1.2.0
 

@@ -169,6 +169,15 @@ public partial class MainWindow
         Page.IsEnabled=false;
         try
         {
+            // Give an idle mixer time to close. The elevated helper checks again
+            // before making any change to the shared effect or its backing file.
+            for(int i=0; Mutex.TryOpenExisting(MicBridge.MixerMutex,out var owner); ++i)
+            {
+                owner.Dispose();
+                if(i>=55)throw new InvalidOperationException(T("MixerBusy"));
+                await Task.Delay(100);
+                if(closing)return;
+            }
             var psi=new ProcessStartInfo(Environment.ProcessPath!){UseShellExecute=true,Verb="runas"};
             psi.ArgumentList.Add(upgrade?"--upgrade":attach?"--link":"--unlink");
             psi.ArgumentList.Add(guid.Value.ToString("D"));

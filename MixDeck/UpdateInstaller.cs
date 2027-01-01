@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
+using Microsoft.Win32;
 
 namespace MixDeck;
 
@@ -10,6 +11,23 @@ namespace MixDeck;
 internal sealed class UpdateInstaller
 {
     internal const string Switch="--finish-update";
+    internal const string HostMutex=@"Local\MixDeck_Host_4499E87F";
+    internal static bool IsMsiInstall(string? player)
+    {
+        var root=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if(string.IsNullOrEmpty(root) || !string.Equals(player,Path.Combine(root,"Programs","MixDeck","MixDeck.exe"),
+            StringComparison.OrdinalIgnoreCase))return false;
+        try
+        {
+            using var key=Registry.CurrentUser.OpenSubKey(@"Software\CovERUshKA\Installer\MixDeck");
+            return Guid.TryParse(key?.GetValue("ProductCode") as string,out _);
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            // An inaccessible installer marker must not permit direct EXE replacement.
+            return true;
+        }
+    }
     internal static readonly Version Current=typeof(UpdateInstaller).Assembly.GetName().Version!;
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("SingleFile","IL3000",
         Justification="An empty assembly location is the single-file check. Never overwrite an SDK host or unpackaged executable.")]
@@ -48,7 +66,7 @@ internal sealed class UpdateInstaller
 
     internal void Start(UpdateOffer offer)
     {
-        if(!Published || !string.Equals(target,Environment.ProcessPath,StringComparison.OrdinalIgnoreCase) ||
+        if(!Published || IsMsiInstall(target) || !string.Equals(target,Environment.ProcessPath,StringComparison.OrdinalIgnoreCase) ||
             offer.Version<=Current)throw new InvalidOperationException();
         using var current=Open(target);
         using(var copy=new FileStream(Backup,FileMode.CreateNew,FileAccess.Write,FileShare.None))
@@ -79,12 +97,20 @@ internal sealed class UpdateInstaller
             if(!parent.WaitForExit(30000))throw new TimeoutException();
         }
         catch(ArgumentException) { } // parent already exited
+        // The local audio host stays alive for four seconds after its last client closes.
+        // Do not terminate a session in use by another application.
+        for(int i=0; i<70 && Mutex.TryOpenExisting(HostMutex,out var host); i++)
+        {
+            host.Dispose();
+            Thread.Sleep(100);
+        }
         job.Apply(version,hash);
         using var child=Process.Start(new ProcessStartInfo(job.target) {UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(job.target)!});
     }
 
     internal void Apply(Version version,string digest)
     {
+        if(IsMsiInstall(target))throw new InvalidOperationException();
         using var previous=Open(Backup);
         using var pending=Open(Staged,true);
         if(Hash(pending)!=digest)throw new InvalidDataException();

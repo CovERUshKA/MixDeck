@@ -148,6 +148,23 @@ public partial class MainWindow : Window
     }
     void Tick()
     {
+        if(hasRoute && bridge.Failed && !probing)
+        {
+            bridge.Dispose();
+            hasRoute=false;
+            Send.IsEnabled=false;
+            Send.IsChecked=false;
+            CheckLabels();
+            UpdateLevels();
+            Notify(T("MixerLost"));
+        }
+        bool incoming=hasRoute && bridge.VoiceActive;
+        VoiceBadge.Visibility=incoming ? Visibility.Visible : Visibility.Collapsed;
+        if(incoming)
+        {
+            float peak=bridge.VoicePeak;
+            VoiceReading.Text=peak>0.001f ? $"{20*Math.Log10(peak):0} dB" : "−∞ dB";
+        }
         bool play=engine.IsPlaying;
         bool active=hasRoute && bridge.Active;
         bool sending=hasRoute && Send.IsChecked==true && Music.Value>0;

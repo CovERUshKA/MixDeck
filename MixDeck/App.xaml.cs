@@ -12,6 +12,24 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if(e.Args is ["--mix-hub"])
+        {
+            // A running hub can keep the portable executable mapped during an update.
+            using var running=new Mutex(false,UpdateInstaller.HostMutex);
+            Shutdown(SharedMic.MixHub.Run());
+            return;
+        }
+        if(e.Args is ["--self-check"])
+        {
+            try
+            {
+                _=new MainWindow([]);
+                using var module=typeof(App).Assembly.GetManifestResourceStream("MixDeckMic.dll");
+                Shutdown(module?.Length>10000 && L.Read("ru").ContainsKey("MixerBusy") ? 0 : 2);
+            }
+            catch { Shutdown(1); }
+            return;
+        }
         if(e.Args.FirstOrDefault()==UpdateInstaller.Switch)
         {
             try
@@ -34,6 +52,9 @@ public partial class App : Application
             int rc=0;
             try
             {
+                using var setup=new Mutex(false,@"Global\MixDeck_VoxLane_Setup_4499E87F",out bool primarySetup);
+                using var mixer=new Mutex(false,MicBridge.MixerMutex,out bool idle);
+                if(!primarySetup || !idle)throw new InvalidOperationException(T("MixerBusy"));
                 bool upgrade=e.Args[0]=="--upgrade";
                 if(upgrade) MicSetup.VerifyUpgrade(device);
                 else if(e.Args[0]=="--link") MicSetup.Attach(device);
@@ -54,7 +75,8 @@ public partial class App : Application
             Shutdown(rc);
             return;
         }
-        single=new Mutex(true,@"Local\MixDeck_Pad_4499E87F",out bool primary);
+        // The hub owns the legacy writer mutex. Only the player window is single-instance.
+        single=new Mutex(true,@"Local\MixDeck_UI_4499E87F",out bool primary);
         if(!primary)
         {
             L.Use(Options.Read().Language);

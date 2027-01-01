@@ -144,7 +144,16 @@
                 <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="54"/><RowDefinition Height="35"/><RowDefinition Height="12"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE713;" Click="SettingsClick" ToolTip="{DynamicResource loc.MicSettings}"/>
-                    <TextBlock Style="{StaticResource Title}" Text="{DynamicResource loc.Microphone}"/>
+                    <Border DockPanel.Dock="Right" x:Name="VoiceBadge" Visibility="Collapsed" CornerRadius="9" Padding="8,0" Height="25"
+                            Margin="4,0,3,0" Background="#203A35" ToolTip="{DynamicResource loc.VoiceSignal}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="VoxLane" FontWeight="SemiBold" FontSize="11" Foreground="{StaticResource Mint}"/>
+                            <TextBlock x:Name="VoiceReading" Width="46" TextAlignment="Right" FontSize="11" Foreground="{StaticResource Mint}"/>
+                        </StackPanel>
+                    </Border>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                        <TextBlock Style="{StaticResource Title}" Text="{DynamicResource loc.Microphone}"/>
+                    </Viewbox>
                 </DockPanel>
                 <ComboBox Grid.Row="1" Name="MicDevice" ToolTip="{DynamicResource loc.MicHint}" SelectionChanged="MicChange"/>
                 <StackPanel Grid.Row="2" Orientation="Horizontal">

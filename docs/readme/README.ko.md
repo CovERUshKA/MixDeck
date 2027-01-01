@@ -13,6 +13,8 @@ Windows 10 / 11 x64에서 사용할 수 있습니다. 아래 두 파일 중 하�
 - [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) — 런타임이 포함되어 있습니다. .NET 설치 여부를 모른다면 이 파일을 받으세요.
 - [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) — .NET 10 Desktop Runtime x64가 이미 설치된 PC용으로 파일 크기가 더 작습니다.
 
+MSI로 설치한 경우 MixDeck을 종료하고 새 [MixDeck-Setup.msi](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) 파일을 실행하여 업데이트하세요.
+
 두 버전 모두 MixDeckMic 오디오 효과 모듈을 포함합니다. **마이크 연결에 사용한 EXE 파일을 보관하세요.** 모듈을 제거할 때 필요합니다.
 
 ## 처음 사용하는 방법
@@ -31,12 +33,18 @@ Windows 10 / 11 x64에서 사용할 수 있습니다. 아래 두 파일 중 하�
 
 처음 아홉 곡에는 기본적으로 **Ctrl+Alt+1~9**가 지정됩니다. 열 번째 이후의 트랙에도 단축키를 지정할 수 있습니다. 창을 최소화해도 전역 단축키로 곡을 처음부터 재생하거나 **Ctrl+Alt+0**으로 멈출 수 있습니다. 글자 키 하나만 지정하면 다른 앱에서 글을 쓸 때도 재생될 수 있습니다.
 
+## VoxLane으로 휴대폰 마이크를 어떻게 사용하나요?
+
+[VoxLane](https://coverushka.github.io/VoxLane/)과 MixDeck 1.3.0 이상 버전, 음성 채팅 앱에서 MixDeckMic 효과(APO)가 적용된 동일한 마이크를 선택하세요. MixDeck에서 ‘마이크 전송’과 ‘자동 더킹’을 켜면 VoxLane이 처리한 음성을 기준으로 말하는 동안 음악 소리가 작아져요.
+
+[SharedMic SDK](https://github.com/CovERUshKA/VoxLane/tree/main/SDK)
+
 ## 제한 사항 및 제거
 
 - Windows가 디코딩할 수 있는 MP3, WAV, FLAC, M4A, AAC, WMA 파일을 지원합니다. 라이브러리에는 경로를 저장하므로 파일을 옮겼다면 다시 추가하세요.
 - 마이크는 한 번에 한 대만 연결할 수 있습니다. 드라이버나 녹음 모드에 따라 시스템 효과가 적용되지 않을 수 있습니다. 테스트를 통과해도 음악이 끊긴다면 채팅 앱의 잡음 억제 및 자동 게인 조절 설정을 확인하세요.
 - 트랙을 일시 정지하거나 중지하면 목소리가 원래 음량으로 돌아옵니다. 목소리를 차단하려면 채팅 앱에서 마이크를 음소거하세요.
-- **삭제하기 전에** 연결할 때 사용한 EXE를 실행하고 **마이크 → ⚙ → 연결 해제**를 선택한 후 승인하세요. 소리가 돌아오면 앱을 닫고 EXE를 삭제하세요. EXE만 삭제하면 시스템 효과는 남습니다. 라이브러리, 설정, 단축키는 `%LOCALAPPDATA%\MixDeck\library.json`에 저장됩니다.
+- VoxLane이나 다른 앱에서 효과를 계속 사용한다면 연결을 유지하세요. 더 이상 필요 없다면 **마이크 → ⚙ → 연결 해제**를 선택한 후 승인하세요. 소리가 돌아오면 앱을 닫고 EXE를 삭제하세요. 라이브러리, 설정, 단축키는 `%LOCALAPPDATA%\MixDeck\library.json`에 저장됩니다.
 
 ## 1.2.0의 새로운 기능
 

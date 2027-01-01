@@ -23,7 +23,8 @@ public partial class MainWindow
     int percent;
     TextBlock? updateText;
     ProgressBar? updateProgress;
-    readonly bool CanUpdate=UpdateInstaller.Published && !MicSetup.IsAdmin;
+    readonly bool msiInstall=UpdateInstaller.IsMsiInstall(Environment.ProcessPath);
+    bool CanUpdate=>UpdateInstaller.Published && !msiInstall && !MicSetup.IsAdmin;
 
     void StartUpdateSchedule()
     {
@@ -80,7 +81,7 @@ public partial class MainWindow
         if(closing || busy)return;
         var buttons=new List<(string,bool,Action)>
         {
-            (T("ReleasePage"),false,()=>Safe(()=>Process.Start(new ProcessStartInfo(
+            (T("ReleasePage"),msiInstall && offered!=null,()=>Safe(()=>Process.Start(new ProcessStartInfo(
                 "https://github.com/CovERUshKA/MixDeck/releases/latest"){UseShellExecute=true})))
         };
         if(updateRequest!=null)
@@ -97,7 +98,9 @@ public partial class MainWindow
         KeyList.Visibility=Visibility.Visible;
         ToggleRow(T("AutoUpdates"),prefs.AutomaticUpdates,UpdatePreference);
         Detail(T("UpdateHelp"));
-        if(offered!=null)Detail($"{build}    ·    {offered.Size/1048576d:0.0} MB");
+        if(msiInstall)Detail(T("UpdateMsi"),"Violet");
+        if(staged!=null && bridge.VoiceActive)Detail(T("MixerBusy"),"Violet");
+        if(offered!=null && !msiInstall)Detail($"{build}    ·    {offered.Size/1048576d:0.0} MB");
         updateText=Detail("","Mint",14);
         updateText.Margin=new Thickness(0,16,0,6);
         updateProgress=new ProgressBar { Height=5,Maximum=100,Foreground=ColorOf("Mint"),Background=ColorOf("Edge"),BorderThickness=new Thickness(0) };
@@ -119,6 +122,7 @@ public partial class MainWindow
         bool loading=updateState=="Downloading";
         string version=offered?.Version.ToString(3)??"";
         updateText.Text=!UpdateInstaller.Published ? T("UpdateNormal") :
+            msiInstall && offered!=null ? T("UpdateFound",version) :
             !CanUpdate && offered!=null ? T("UpdateFound",version)+" "+T("UpdateNormal") :
             staged!=null ? T("UpdateManual",version) :
             updateState!="" ? T(updateState,version)+(loading?$"   {percent}%":"") :

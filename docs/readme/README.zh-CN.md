@@ -13,6 +13,8 @@ MixDeck 可以将本地音乐或音效与麦克风人声混合，直接送入游
 - [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) — 自带运行时。若不确定电脑是否装有 .NET，建议选择此版本。
 - [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) — 体积较小，需要已安装 .NET 10 Desktop Runtime x64。
 
+如果使用 MSI 安装了 MixDeck，请关闭播放器并运行新版 [MixDeck-Setup.msi](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) 进行更新。
+
 两个版本均内置 MixDeckMic 音频效果模块。**请保留首次连接麦克风时使用的 EXE 文件**，卸载模块时会用到它。
 
 ## 首次使用
@@ -31,12 +33,18 @@ MixDeck 可以将本地音乐或音效与麦克风人声混合，直接送入游
 
 前九首曲目默认使用 **Ctrl+Alt+1～9**，第十首及以后的曲目也能单独设置。窗口最小化后，全局快捷键仍然有效。按曲目快捷键可从头播放，按 **Ctrl+Alt+0** 可停止。若只绑定一个字母，在其他应用中打字也可能触发播放。
 
+## 如何通过 VoxLane 使用手机麦克风？
+
+在 [VoxLane](https://coverushka.github.io/VoxLane/)、MixDeck 1.3.0 或更高版本以及语音软件中，选择同一个已启用 MixDeckMic 音频效果（APO）的麦克风。在 MixDeck 中开启“传入麦克风”和“自动闪避”。MixDeck 会根据 VoxLane 处理后的人声，在你说话时自动降低音乐音量。
+
+[SharedMic SDK](https://github.com/CovERUshKA/VoxLane/tree/main/SDK)
+
 ## 使用限制与卸载
 
 - 支持 Windows 能解码的 MP3、WAV、FLAC、M4A、AAC 和 WMA 文件。曲库保存文件路径，移动文件后需要重新添加。
 - 一次只能连接一个麦克风。部分驱动和独占或原始采集模式可能会跳过系统音频效果。若检测通过但对方听不到音乐，请检查语音软件的降噪、自动增益和语音激活阈值。
 - 暂停或停止播放后，人声音量会恢复正常。如需静音，请在语音软件中关闭麦克风。
-- **卸载前**，请用当初连接麦克风的 EXE 打开程序，选择**麦克风 → ⚙ → 断开连接**并确认。等声音恢复后再退出并删除 EXE。仅删除 EXE 会留下系统音频效果。曲库、设置和快捷键保存在 `%LOCALAPPDATA%\MixDeck\library.json`。
+- 如果 VoxLane 或其他应用仍在使用该效果，请保持连接。如果不再需要，请选择**麦克风 → ⚙ → 断开连接**并确认。等声音恢复后再退出并删除 EXE。曲库、设置和快捷键保存在 `%LOCALAPPDATA%\MixDeck\library.json`。
 
 ## 1.2.0 新功能
 

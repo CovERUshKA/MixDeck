@@ -16,7 +16,7 @@ The first build restores NAudio 2.2.1 and project dependencies through NuGet. To
 
 ## Build from the repository root
 
-1. Clone the repository or extract the source archive into a writable folder. Keep `MixDeck` and `native` side by side.
+1. Clone the repository or extract the source archive into a writable folder. Keep `MixDeck`, `Shared` and `native` side by side.
 2. Open PowerShell in the folder containing `MixDeck.sln` and run the following commands.
 
    ```powershell
@@ -75,7 +75,7 @@ For an end-to-end check, connect the effect, run **Check signal** outside a call
 ## Audio path
 
 1. `AudioEngine.cs` reads the file, converts the audio to 48 kHz stereo and produces 10 ms blocks. The local WASAPI output has a separate buffer and volume control.
-2. `MicBridge.cs` downmixes stereo to mono and writes music into a ring buffer of 16,384 floats. `native/Bridge.h` defines the 64-byte header layout. Update both sides together when changing that format.
+2. `MicBridge.cs` converts stereo to mono. With a current effect it sends blocks through `Shared/MixClient.cs` to a session-local named pipe. `Shared/MixHub.cs` combines active sources and is the sole writer to the 16,384-float ring defined by `native/Bridge.h`. Legacy installations keep the exclusive playback path.
 3. `native/MixDeckMic.cpp` implements the APO COM class based on MinimalAPO. `APOProcess` handles the block size, channel count and `BUFFER_SILENT` flag. Music can play even when the input is silent.
 4. `native/Mixer.h` matches the microphone sample rate, mixes the signals and limits peaks. If music data stops arriving, the effect passes the voice through normally. Status and peak levels return to the interface.
 
@@ -83,11 +83,13 @@ For an end-to-end check, connect the effect, run **Check signal** outside a call
 
 Version 1.2 keeps the 64-byte header and music samples at the same offsets. It appends `duckSettings` at byte 65,600 and `duckGain` at 65,604. The player recognizes both the original 65,600-byte mapping and the 65,608-byte mapping. The old module continues mixing without ducking.
 
-The effect reads the input before mixing. Two consecutive 5 ms windows over the energy threshold trigger a 24 ms fade to the reduced music level. A 200 ms hold bridges pauses between words, followed by a 400 ms return to normal volume. Detection bypasses muted voice. Voice samples remain in the audio effect.
+The mixer measures the processed VoxLane signal before applying the MixDeck voice fader. It ducks music and disables native ducking during phone transmission. Other local clients can use the [SharedMic SDK](https://github.com/CovERUshKA/VoxLane/tree/main/SDK). The bridge can hold samples of the mixed phone and app audio.
+
+Without a phone stream, the effect reads the input before mixing. Two consecutive 5 ms windows over the energy threshold trigger a 24 ms fade to the reduced music level. A 200 ms hold bridges pauses between words, followed by a 400 ms return to normal volume. Detection bypasses muted voice. Original microphone samples remain in the audio effect.
 
 ### Release requirements
 
-Publish both EXEs from one native build as `MixDeck.exe` and `MixDeck-Standalone.exe` with `SHA256SUMS.txt`. Use a stable version tag such as `v1.2.0` matching the file version. The updater checks the [GitHub latest release endpoint](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) for `CovERUshKA/MixDeck` and selects the corresponding build type. It verifies GitHub's SHA-256 asset digest or uses the release checksum file when the digest is absent. This checks file integrity. The EXEs remain unsigned.
+Publish both EXEs from one native build as `MixDeck.exe` and `MixDeck-Standalone.exe` with `SHA256SUMS.txt`. Use a stable version tag such as `v1.3.0` matching the file version. The updater checks the [GitHub latest release endpoint](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) for `CovERUshKA/MixDeck` and selects the corresponding build type. It verifies GitHub's SHA-256 asset digest or uses the release checksum file when the digest is absent. This checks file integrity. The EXEs remain unsigned. The optional per-user package is `MixDeck-Setup.msi`. MSI installations use the newer MSI for upgrades.
 
 Only published, non-elevated player builds can install updates. A check only advertises a newer version. Download and installation require separate user actions. Disable **Automatic checks** in **Updates** to avoid scheduled checks on a custom build. Microphone module upgrades use their own confirmation and privilege check.
 

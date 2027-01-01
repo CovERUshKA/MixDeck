@@ -23,7 +23,7 @@ MixDeck plays one track at a time. Starting another track stops the previous one
 | Control | What it changes |
 | --- | --- |
 | **Send to mic** | Sends music to apps using the processed microphone input. Switch it off to pass your voice through as usual. |
-| **Music in mic** | Sets the track volume for your listeners. At 0%, mixing stops. |
+| **Music in mic** | Sets the track volume for your listeners. At 0%, the track stops reaching the microphone. Other sources can still play. |
 | **Voice during playback** | Adjusts your voice level while the effect mixes in music. Pausing or stopping restores the normal microphone level. |
 | **Auto ducking** | Temporarily lowers the music sent to the microphone while you speak. |
 | **Local playback** | Selects the output device and music volume for you. MixDeck plays only the track through this output. |
@@ -43,7 +43,11 @@ This switch starts off. If MixDeck reports an older effect, [update the micropho
 | **Music reduction** | 1–100% | 70% leaves 30% of the usual music level. At 100%, music fades out completely during speech. |
 | **Voice threshold** | −60 to −20 dBFS | Start at −38 dBFS. Try −45 for a quiet voice or −30 if background sound triggers ducking. |
 
-The effect measures the microphone input before mixing in the track. It does not recognize words. Speakers, a keyboard or a fan can also cross the threshold. Headphones make it easier to isolate your voice.
+## Use VoxLane and MixDeck together
+
+Select the same MixDeckMic input in [VoxLane](https://coverushka.github.io/VoxLane/), MixDeck 1.3.0 or later and your chat app. In VoxLane, choose the APO route and start phone transmission. Watch the VoxLane badge beside **Microphone**. It shows the processed voice level before **Voice during playback** changes the volume.
+
+Auto ducking follows this incoming signal while active and the original microphone otherwise. Background noise can also cross the threshold. Headphones make it easier to isolate your voice. Stopping a track leaves the phone stream running. Muting the phone can make the original input audible again.
 
 ## Try these setups
 

@@ -2,14 +2,15 @@
 
 ## Choose one download
 
-Open the [latest MixDeck release](https://github.com/CovERUshKA/MixDeck/releases/latest) and expand **Assets**. Both builds run on Windows x64.
+Open the [latest MixDeck release](https://github.com/CovERUshKA/MixDeck/releases/latest) and expand **Assets**. All downloads run on Windows x64.
 
 | File | Choose it if… |
 | --- | --- |
+| `MixDeck-Setup.msi` | You want a per-user installation and a Start menu shortcut. |
 | `MixDeck-Standalone.exe` | You are unsure whether .NET is installed. This download includes the runtime. |
 | `MixDeck.exe` | You already have the .NET 10 Desktop Runtime for x64 and want the smaller file. |
 
-The **Source code** archives are for [building the app](Development.md). Both EXEs include MixDeckMic. You do not need a separate DLL, virtual cable or third-party equalizer.
+The **Source code** archives are for [building the app](Development.md). All downloads include MixDeckMic. You do not need a separate DLL, virtual cable or third-party equalizer.
 
 Save the EXE in a folder where your account can create and replace files. Keep a copy of the build used to connect your microphone, especially if you compile MixDeck yourself. It can help you remove an older effect that a later build cannot verify.
 
@@ -45,17 +46,21 @@ MixDeck checks the processed Windows input. A chat app may then apply noise supp
 
 ## Switch microphones
 
-Click the gear in the microphone panel, choose **Disconnect** and approve the Windows prompt. Select the new input and repeat the connection steps. If you plugged in the device after opening MixDeck, use the gear menu and choose **Refresh devices**.
+Close VoxLane and other apps using the mixer. Click the gear in the microphone panel, choose **Disconnect** and approve the Windows prompt. Select the new input and repeat the connection steps. If you plugged in the device after opening MixDeck, use the gear menu and choose **Refresh devices**.
 
 ## Update the player
 
-**The microphone stays connected during a player update.** To move from 1.1 to 1.2, close the old app and open the new EXE. Leave the audio files and `%LOCALAPPDATA%\MixDeck\library.json` in place to keep the library and shortcuts.
+**The microphone stays connected during a player update.** Close other apps using the mixer before installing an update. Leave the audio files and `%LOCALAPPDATA%\MixDeck\library.json` in place to keep the library and shortcuts.
 
 Run the published EXE normally in a writable folder. In the top bar, click **Check for updates** to check GitHub Releases right away and open the **Updates** dialog.
 
 **Automatic checks** are on by default. MixDeck looks for a newer public stable release 15 seconds after each launch and every six hours while running. Turn off this switch to stop scheduled checks. Manual checks remain available. Checking for a version never downloads or installs a player EXE.
 
-1. When a new build is available, the button in the upper-right corner turns into a bright badge showing the version, such as **v1.2.1**. Click the badge to open **Updates**.
+**MSI installation** — Choose **GitHub Releases**, download the latest `MixDeck-Setup.msi`, close the player and run the installer. This keeps Windows Installer in charge of the installed version.
+
+**Portable EXE**
+
+1. When a new build is available, the button in the upper-right corner turns into a bright badge showing the version. Click the badge to open **Updates**.
 2. Select **Download**. MixDeck downloads the same build type you are using and verifies the SHA-256 digest, x64 format, product name and version.
 3. Choose **Install and restart** when you can interrupt playback. MixDeck keeps a copy of the previous EXE alongside the player with a name ending in `.backup.exe`.
 
@@ -78,7 +83,9 @@ If the older DLL cannot be verified, open the EXE that installed it, choose **Mi
 
 To stop sending tracks temporarily, turn off **Send to mic** or close the player. The audio effect stays registered.
 
-To remove the effect, choose **Microphone → ⚙ → Disconnect** and approve the Windows prompt. Wait for audio to return and for **Connect microphone** to reappear. Then close the app and delete the EXE and any unwanted `.backup.exe` copies. You can also delete `%LOCALAPPDATA%\MixDeck\library.json` if you no longer want your library and settings. This leaves your original audio files intact.
+Leave the effect connected if VoxLane or any other app still needs it. Otherwise close those apps first. Uninstall an MSI build through **Installed apps** in Windows.
+
+To remove the effect, choose **Microphone → ⚙ → Disconnect** and approve the Windows prompt. Wait for audio to return and for **Connect microphone** to reappear. Then close the app and remove the MSI installation or delete the portable EXE and any unwanted `.backup.exe` copies. You can also delete `%LOCALAPPDATA%\MixDeck\library.json` if you no longer want your library and settings. This leaves your original audio files intact.
 
 If the player cannot verify the installed DLL, try the EXE that connected it. If you lost it, retrieve the same file from the original release. For a custom build, use your saved copy of that build. Deleting the EXE alone leaves the system effect connected.
 

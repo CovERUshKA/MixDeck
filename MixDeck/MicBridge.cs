@@ -1,41 +1,23 @@
 using static MixDeck.L;
+using SharedMic;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
 
 namespace MixDeck;
 
-// Producer side of the SPSC audio stream. The meter and timestamps are the only
-// values sent back by the audio effect. No voice samples cross this boundary.
+// The current APO always has exactly one writer: the session hub. Only a v1
+// installation can use the exclusive legacy stream until the user upgrades it.
 internal sealed unsafe class MicBridge : IDisposable
 {
     internal const int LegacyLength = 64 + 16384 * 4;
     internal const int Length = LegacyLength + 8;
-    bool v2;
-    internal bool SupportsDucking { get { lock(sync) return v2; } }
-    internal float DuckGain
-    {
-        get
-        {
-            lock(sync)
-            {
-                if (!v2 || !Active || !Mixing) return 1f;
-                var gain=Volatile.Read(ref *(float*)(p+LegacyLength+4));
-                return gain is >=0 and <=1 ? gain : 1f;
-            }
-        }
-    }
-    internal void SetDucking(bool on,int reduction,int threshold)
-    {
-        lock(sync)
-        {
-            if(!v2)return;
-            int packed=on ? Math.Clamp(reduction,0,100) | ((-Math.Clamp(threshold,-60,-20))<<8) : 0;
-            Volatile.Write(ref *(int*)(p+LegacyLength),packed);
-        }
-    }
+    internal const string MixerMutex = @"Local\MixDeck_Pad_4499E87F";
     private const int Mask = 16383;
     private readonly object sync = new();
+    private readonly float[] mono = new float[4800];
+    private MixClient? client;
+    private Mutex? legacyOwner;
     private MemoryMappedFile? file;
     private MemoryMappedViewAccessor? view;
     private byte* p;
@@ -44,89 +26,156 @@ internal sealed unsafe class MicBridge : IDisposable
     private bool enabled;
     [DllImport("kernel32.dll")] private static extern long GetTickCount64();
 
-    internal bool IsOpen { get { lock (sync) return p != null; } }
-    internal bool Active => Recent(32);
-    internal bool Mixing => Recent(48);
-    internal int SampleRate { get { lock(sync) return p == null ? 0 : *(int*)(p+44); } }
-    internal float Peak { get { lock(sync) return Active ? Math.Clamp(*(float*)(p+40),0,1) : 0; } }
-    private bool Recent(int offset)
+    internal bool Failed { get { lock(sync) return client?.Error != null; } }
+    internal bool SupportsDucking { get { lock(sync) return client != null; } }
+    internal bool VoiceActive { get { lock(sync) return client?.VoiceActive == true; } }
+    internal float VoicePeak { get { lock(sync) return client?.VoicePeak ?? 0; } }
+    internal float DuckGain { get { lock(sync) return client?.DuckGain ?? 1; } }
+    internal bool Active { get { lock(sync) return client?.Active ?? Recent(32); } }
+    internal bool Mixing { get { lock(sync) return client?.Mixing ?? Recent(48); } }
+    internal float Peak
     {
-        lock (sync)
+        get
         {
-            if (p == null) return false;
-            long time = Volatile.Read(ref *(long*)(p+offset));
-            return time != 0 && GetTickCount64() - time is >=0 and < 350;
+            lock(sync)
+            {
+                if(client!=null)return client.Peak;
+                float level=Recent(32) ? Volatile.Read(ref *(float*)(p+40)) : 0;
+                return level is >=0 and <=1 ? level : 0;
+            }
         }
     }
+
+    private bool Recent(int offset)
+    {
+        if(p==null)return false;
+        long tick = Volatile.Read(ref *(long*)(p+offset));
+        return tick!=0 && GetTickCount64()-tick is >=0 and <350;
+    }
+
     internal void Connect(string path)
+    {
+        lock(sync)
+        {
+            Dispose();
+            long length=new FileInfo(path).Length;
+            if(length==LegacyLength)
+            {
+                ConnectLegacy(path,MixerMutex);
+                return;
+            }
+            if(length!=Length || MixHub.DeviceName()==null)throw new InvalidDataException(T("Reinstall"));
+            try { ConnectClient(new MixClient()); }
+            catch(InvalidOperationException ex) { throw new InvalidOperationException(T("MixerBusy"),ex); }
+        }
+    }
+
+    // Also accepts an isolated pipe for the offline integration tests.
+    internal void ConnectClient(MixClient source)
+    {
+        lock(sync)
+        {
+            Dispose();
+            client=source;
+            client.Role=MixRole.MixDeck;
+            client.SetLevels(music,voice);
+        }
+    }
+
+    internal void ConnectLegacy(string path,string mutexName)
     {
         lock(sync)
         {
             Dispose();
             try
             {
-                var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+                legacyOwner=new Mutex(false,mutexName,out bool first);
+                if(!first)throw new InvalidOperationException(T("MixerBusy"));
+                var stream=new FileStream(path,FileMode.Open,FileAccess.ReadWrite,FileShare.ReadWrite|FileShare.Delete);
                 try
                 {
-                    if(stream.Length is not (Length or LegacyLength)) throw new InvalidDataException(T("Reinstall"));
-                    file = MemoryMappedFile.CreateFromFile(stream,null,0,MemoryMappedFileAccess.ReadWrite,HandleInheritability.None,false);
+                    if(stream.Length!=LegacyLength)throw new InvalidDataException(T("Reinstall"));
+                    stream.Lock(0,1);
+                    file=MemoryMappedFile.CreateFromFile(stream,null,0,MemoryMappedFileAccess.ReadWrite,HandleInheritability.None,false);
                 }
                 catch { stream.Dispose(); throw; }
-                view = file.CreateViewAccessor(0,stream.Length,MemoryMappedFileAccess.ReadWrite);
+                view=file.CreateViewAccessor(0,LegacyLength,MemoryMappedFileAccess.ReadWrite);
                 byte* a = null;
                 view.SafeMemoryMappedViewHandle.AcquirePointer(ref a);
-                p = a;
-                v2=view.Capacity==Length;
-                SetDucking(false,0,0);
+                p=a;
                 Flush();
                 SetLevels(music,voice);
             }
             catch { Dispose(); throw; }
         }
     }
-    internal void SetLevels(float toMic, float dry)
+
+    internal void SetLevels(float toMic,float dry)
     {
         lock(sync)
         {
-            music = Math.Clamp(toMic,0,1);
-            voice = Math.Clamp(dry,0,1);
-            if(p == null) return;
+            music=Math.Clamp(toMic,0,1);
+            voice=Math.Clamp(dry,0,1);
+            client?.SetLevels(music,voice);
+            if(p==null)return;
             Volatile.Write(ref *(float*)(p+24),music);
             Volatile.Write(ref *(float*)(p+28),voice);
         }
     }
+
+    internal void SetDucking(bool on,int reduction,int threshold)
+    {
+        lock(sync)client?.SetDucking(on,reduction,threshold);
+    }
+
     internal void Enable(bool value)
     {
         lock(sync)
         {
-            if(!value) Flush();
+            if(enabled && !value)Flush();
             enabled=value;
         }
     }
+
     internal void Push(float[] source,int offset,int count)
     {
         lock(sync)
         {
-            if(!enabled || p == null || count < 2) return;
-            var span = source.AsSpan(offset,count);
-            long now = GetTickCount64();
-            if(index==0) Volatile.Write(ref *(long*)(p+56),now);
-            float* ring=(float*)(p+64);
-            for (int i=0;i+1<span.Length;i+=2)
+            if(!enabled || count<2)return;
+            var input=source.AsSpan(offset,count);
+            if(client!=null)
             {
-                float mono = (span[i]+span[i+1])*.5f;
-                ring[(int)(index++ & Mask)] = float.IsFinite(mono) ? Math.Clamp(mono,-1,1) : 0;
+                while(input.Length>=2)
+                {
+                    int n=Math.Min(input.Length/2,mono.Length);
+                    for(int i=0;i<n;++i)mono[i]=(input[2*i]+input[2*i+1])*.5f;
+                    client.Push(mono.AsSpan(0,n));
+                    input=input[(2*n)..];
+                }
+                return;
+            }
+            if(p==null)return;
+            long now=GetTickCount64();
+            if(index==0)Volatile.Write(ref *(long*)(p+56),now);
+            float* ring=(float*)(p+64);
+            for(int i=0;i+1<input.Length;i+=2)
+            {
+                float value=(input[i]+input[i+1])*.5f;
+                ring[(int)(index++ & Mask)]=float.IsFinite(value)?Math.Clamp(value,-1,1):0;
             }
             Volatile.Write(ref *(long*)(p+8),index);
             Volatile.Write(ref *(long*)(p+16),now);
             Volatile.Write(ref *(int*)p,0x4D445831);
         }
     }
+
     internal void Flush()
     {
         lock(sync)
         {
-            if(p == null) return;
+            client?.Flush();
+            Array.Clear(mono);
+            if(p==null)return;
             Interlocked.Exchange(ref *(int*)p,0);
             Interlocked.Increment(ref *(int*)(p+4));
             Volatile.Write(ref *(long*)(p+8),index=0);
@@ -135,17 +184,19 @@ internal sealed unsafe class MicBridge : IDisposable
             new Span<byte>(p+64,LegacyLength-64).Clear();
         }
     }
+
     public void Dispose()
     {
         lock(sync)
         {
+            enabled=false;
             Flush();
-            SetDucking(false,0,0);
-            v2=false;
-            if(p != null) view!.SafeMemoryMappedViewHandle.ReleasePointer();
+            client?.Dispose(); client=null;
+            if(p!=null)view!.SafeMemoryMappedViewHandle.ReleasePointer();
             p=null;
             view?.Dispose(); view=null;
             file?.Dispose(); file=null;
+            legacyOwner?.Dispose(); legacyOwner=null;
         }
     }
 }

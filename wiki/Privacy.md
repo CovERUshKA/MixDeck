@@ -12,13 +12,15 @@ To preview a track privately, switch off **Send to mic** and choose your headpho
 
 **Diagnostics** reads settings for the selected device and the installed audio effect. It does not start a recording or send a test tone. If the last signal test used this input, its result can appear in the report.
 
-**Auto ducking** measures microphone levels locally inside the audio effect. It sends a music gain value to the player. The detection algorithm does not transcribe speech or save voice samples.
+**Auto ducking** measures speech levels locally. During phone transmission, the mixer uses the voice signal after VoxLane processing. Otherwise the system effect measures the original microphone. Neither detector transcribes words.
+
+The local mixer receives audio from apps connected through a Windows named pipe for the current account and session. With VoxLane running, this audio can include your phone microphone. Connected clients receive status and levels. The original Windows microphone stays inside the system audio effect.
 
 ## What happens during a signal check?
 
 When you run **Check signal**, the player briefly opens the selected input and sends test tones through it. The check works even when **Send to mic** is off. Run it before joining a call to avoid sending test tones to others.
 
-MixDeck analyzes the levels of two frequencies in memory and reports the result. It does not save a recording of your conversation. During normal playback, the system effect processes your voice in the Windows audio stream. The player receives status information, the sample rate and the peak signal level.
+MixDeck analyzes the levels of two frequencies in memory and reports the result. It does not save a recording of your conversation. During normal playback, the system effect processes your voice in the Windows audio stream. The player receives status information and peak levels.
 
 ## Network access
 
@@ -34,7 +36,7 @@ To stop scheduled requests, turn off **Automatic checks** in **Updates**. The **
 | --- | --- |
 | `%LOCALAPPDATA%\MixDeck\library.json` | File paths, selected track, device and mixer settings, language, hotkeys, repeat state and automatic check preference. |
 | `%ProgramFiles%\MixDeckMic\MixDeckMic.dll` | The system audio effect Windows loads for the selected input. |
-| `%ProgramFiles%\MixDeckMic\MixDeckMic.dat` | A ring buffer holding the last fraction of a second of music, status and levels. The player clears the audio buffer on a normal stop. After a crash, some data may remain until the next launch. |
+| `%ProgramFiles%\MixDeckMic\MixDeckMic.dat` | A file-backed ring buffer holds a fraction of a second of mixed audio. It can include music, phone voice and other client sounds. The mixer clears the ring when all sources stop normally. After a crash, some samples may remain. |
 | Player folder | A temporary `.pending` download and a `.backup.exe` copy of the previous player when installing an update. |
 | Windows registry | Effect registration, the link to one input and values used to disconnect it. |
 

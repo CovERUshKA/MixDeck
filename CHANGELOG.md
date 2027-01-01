@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+- MixDeck and [VoxLane](https://coverushka.github.io/VoxLane/) can send a track and phone audio to one Windows microphone at the same time. Other local apps can join through the [SharedMic SDK](https://github.com/CovERUshKA/VoxLane/tree/main/SDK).
+- A VoxLane badge shows the incoming voice level after processing. Auto ducking follows this signal before the MixDeck voice fader. When the phone stream stops, the original microphone controls ducking again.
+- Stopping music clears only the MixDeck source. The mixer protects the shared effect from competing writers and closes automatically after the last client leaves.
+- The MixDeckMic effect supplied with 1.2 remains compatible. Earlier modules still support playback. Upgrade the module to use ducking and shared audio.
+- Added the optional **MixDeck-Setup.msi** per-user installer. All builds retain update notifications. MSI installations update through a newer MSI, while portable builds keep the verified EXE updater and rollback copy.
+- Added offline tests for simultaneous clients, voice levels, ducking, independent stopping and restoration of the original effect settings.
+
 ## 1.2.0
 
 - Inspect the selected microphone’s format, input level, audio enhancements, effect registration and compatibility in **Diagnostics**. The audible signal check remains a separate action.

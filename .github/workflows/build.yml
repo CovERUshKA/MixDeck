@@ -74,7 +74,9 @@ jobs:
             $name = if ($kind -eq 'standalone') { 'MixDeck-Standalone.exe' } else { 'MixDeck.exe' }
             Copy-Item -LiteralPath $files[0].FullName -Destination "packages/download/$name"
           }
-          $checksums = foreach ($name in 'MixDeck.exe', 'MixDeck-Standalone.exe') {
+          $version = [version](Select-Xml -Path MixDeck/MixDeck.csproj -XPath '//Version').Node.InnerText
+          ./Build-Installer.ps1 -App MixDeck -Exe packages/download/MixDeck-Standalone.exe -OutFile packages/download/MixDeck-Setup.msi -Version $version.ToString(3)
+          $checksums = foreach ($name in 'MixDeck.exe', 'MixDeck-Standalone.exe', 'MixDeck-Setup.msi') {
             $digest = Get-FileHash -LiteralPath "packages/download/$name" -Algorithm SHA256
             '{0}  {1}' -f $digest.Hash.ToLowerInvariant(), $name
           }

@@ -13,6 +13,8 @@ Wählen Sie eine der beiden Dateien. Beide enthalten das Mikrofonmodul.
 - [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) enthält die .NET-Laufzeit. Wählen Sie diese Datei, wenn Sie unsicher sind.
 - [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) ist kleiner und setzt die **.NET Desktop Runtime 10 x64** voraus.
 
+Wenn Sie MixDeck per MSI installiert haben, schließen Sie den Player und führen Sie zum Aktualisieren die neue [MixDeck-Setup.msi](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) aus.
+
 Bewahren Sie die verwendete EXE auf. Sie brauchen sie später, um das Modul zu trennen.
 
 ## Mikrofon einrichten und testen
@@ -36,11 +38,17 @@ Klicken Sie in der Titelzeile auf das Tastatursymbol mit **Zuweisen** oder dem b
 - **Ctrl+Alt+1** bis **Ctrl+Alt+9** sind die Vorgaben für die ersten neun Titel. Auch allen weiteren Titeln können Sie Hotkeys geben.
 - Der Hotkey startet den Titel von vorn, auch wenn MixDeck minimiert ist. **Ctrl+Alt+0** stoppt die Wiedergabe bei aktivierten globalen Hotkeys. Auf deutschen Tastaturen entspricht **Ctrl** der Taste **Strg**.
 
+## Wie nutze ich mein Smartphone als Mikrofon mit VoxLane?
+
+Wählen Sie in [VoxLane](https://coverushka.github.io/VoxLane/), in MixDeck ab Version 1.3.0 und im Chat dasselbe Mikrofon mit dem MixDeckMic-Effekt (APO). Aktivieren Sie in MixDeck „Ans Mikrofon“ und „Auto-Ducking“. MixDeck erkennt anhand des von VoxLane verarbeiteten Sprachsignals, wann es die Musik absenken soll.
+
+[SharedMic SDK](https://github.com/CovERUshKA/VoxLane/tree/main/SDK)
+
 ## Kompatibilität und Entfernung
 
 Getestet mit **WO Mic Device unter Windows 11 x64**. Andere Mikrofone hängen vom Treiber und den verfügbaren Audioeffekten ab. Exklusiver Zugriff kann den Effekt umgehen. Bei Aussetzern prüfen Sie die Rauschunterdrückung im Chat. Lassen Sie die Windows-Schutzfunktionen aktiviert.
 
-**Vor dem Löschen der EXE** öffnen Sie die Datei, mit der Sie das Modul verbunden haben. Klicken Sie auf **Mikrofon → ⚙ → Trennen**, bestätigen Sie die Windows-Abfrage und warten Sie, bis der Ton zurückkehrt. Das Schließen des Players allein lässt den Effekt installiert.
+Lassen Sie den Effekt verbunden, wenn VoxLane oder eine andere App ihn noch nutzt. Wenn Sie den Effekt nicht mehr benötigen, wählen Sie vor dem Löschen der EXE **Mikrofon → ⚙ → Trennen**. Bestätigen Sie die Windows-Abfrage und warten Sie, bis der Ton zurückkehrt.
 
 ## Neu in Version 1.2.0
 
