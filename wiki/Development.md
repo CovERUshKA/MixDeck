@@ -11,6 +11,7 @@ The player uses C# and WPF. MixDeckMic is a user-mode Windows Audio Processing O
 | Visual Studio 2026 or Build Tools with desktop C++ components | MSBuild and the MSVC v145 x64 toolset |
 | Windows SDK 10.0.26100.0 | Windows APO headers and libraries |
 | .NET desktop development workload in Visual Studio | Open and build both projects in the IDE |
+| [Inno Setup 6.7.4](https://jrsoftware.org/inno-setup/downloads) | Build the Windows installation wizard |
 
 The first build restores NAudio 2.2.1 and project dependencies through NuGet. To build offline, prepare a local feed with all required packages and set `MIXDECK_NUGET_SOURCE` to its path before running `Build.cmd`.
 
@@ -47,6 +48,18 @@ dotnet publish MixDeck/MixDeck.csproj -c Release -r win-x64 --self-contained tru
 ```
 
 This creates `packages\standalone\MixDeck.exe`. The release filename for this build is `MixDeck-Standalone.exe`. Keep the existing DLL between publications so both builds contain the same copy of the audio module.
+
+## Build the Windows installer
+
+After publishing the self-contained player, run the following command from the repository root in PowerShell 7.4 or newer.
+
+```powershell
+./Build-Setup.ps1 -Exe ./packages/standalone/MixDeck.exe -OutFolder ./packages
+```
+
+The script also accepts the same file under its release name, `MixDeck-Standalone.exe`. To specify the compiler, add `-Compiler` followed by the full path to `ISCC.exe`. The output is `packages\MixDeck-Setup.exe`.
+
+The wizard installs the player as `MixDeck.exe` for the current user in the chosen local folder. It adds a Start menu shortcut, an optional desktop shortcut and a Windows uninstall entry. The ten wizard languages use the bundled translations and [Zhenghan Yang’s Simplified Chinese translation](https://github.com/jrsoftware/issrc/blob/09c2c0484f1622b2065786fcab5d7f167dc7c86a/Files/Languages/ChineseSimplified.isl) under the [Inno Setup license](../installer/Inno-LICENSE.txt).
 
 ## Test player features offline
 
@@ -89,7 +102,9 @@ Without a phone stream, the effect reads the input before mixing. Two consecutiv
 
 ### Release requirements
 
-Publish both EXEs from one native build as `MixDeck.exe` and `MixDeck-Standalone.exe` with `SHA256SUMS.txt`. Use a stable version tag such as `v1.3.0` matching the file version. The updater checks the [GitHub latest release endpoint](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) for `CovERUshKA/MixDeck` and selects the corresponding build type. It verifies GitHub's SHA-256 asset digest or uses the release checksum file when the digest is absent. This checks file integrity. The EXEs remain unsigned. The optional per-user package is `MixDeck-Setup.msi`. MSI installations use the newer MSI for upgrades.
+Build both player variants with the same native module. Publish `MixDeck-Setup.exe`, `MixDeck-Standalone.exe`, `MixDeck.exe`, `MixDeck-Setup.msi` and `SHA256SUMS.txt` under a stable tag matching the file version, such as `v1.4.1`. The MSI is for users who already have an MSI installation. Their player opens GitHub Releases so they can download the new MSI manually.
+
+The updater checks the [GitHub latest release endpoint](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) for `CovERUshKA/MixDeck`. The wizard installation and the self-contained portable build both use `MixDeck-Standalone.exe` for in-app updates. The smaller portable build uses `MixDeck.exe`. MixDeck verifies GitHub's SHA-256 asset digest or uses the release checksum file when the digest is absent. The EXEs remain unsigned.
 
 Only published, non-elevated player builds can install updates. A check only advertises a newer version. Download and installation require separate user actions. Disable **Automatic checks** in **Updates** to avoid scheduled checks on a custom build. Microphone module upgrades use their own confirmation and privilege check.
 
@@ -106,8 +121,8 @@ Only published, non-elevated player builds can install updates. A check only adv
 | `MixDeck/MicProbe.cs` | Detection of test tones in the processed input |
 | `MixDeck/MicSetup.cs`, `App.xaml.cs`, `native/Registration.h` | Setup, embedded DLL verification, effect registration and removal |
 
-The installer connects the effect to the selected capture endpoint through `FxProperties`. The endpoint binding and information needed to remove it live under `HKLM\SOFTWARE\MixDeck\CaptureEffect`. Driver changes can reset the binding. Use the MixDeck interface to connect and disconnect the effect.
+The microphone setup in MixDeck connects the effect to the selected capture endpoint through `FxProperties`. The endpoint binding and information needed to remove it live under `HKLM\SOFTWARE\MixDeck\CaptureEffect`. Driver changes can reset the binding. Use the MixDeck interface to connect and disconnect the effect.
 
-See `native/MinimalAPO-License.txt`, `MixDeck/NAudio-LICENSE.txt` and `MixDeck/Notices/` for component notices.
+See [Third-party components](../THIRD_PARTY_NOTICES.md) for the player, runtime, native module and installer notices.
 
 [Home](Home.md) · [Installation and removal](Installation.md) · [Privacy and local data](Privacy.md)

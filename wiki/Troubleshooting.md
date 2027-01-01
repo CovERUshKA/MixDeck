@@ -22,7 +22,7 @@ A virtual microphone may lack a volume control. If **Check signal** remains avai
 
 ## MixDeck will not open
 
-- If Windows asks for .NET, use `MixDeck-Standalone.exe`. To use the smaller build, install the .NET 10 Desktop Runtime for x64.
+- If Windows asks for .NET, install `MixDeck-Setup.exe` or run the portable `MixDeck-Standalone.exe`. Both include .NET. The smaller `MixDeck.exe` download requires the .NET 10 Desktop Runtime for x64.
 - If MixDeck says it is already running, open the existing window from the taskbar.
 - Make sure you downloaded an EXE from **Assets** in the [Windows x64 release](https://github.com/CovERUshKA/MixDeck/releases/latest). The source archives are for building the app.
 
@@ -71,7 +71,9 @@ For missed quiet words, lower **Voice threshold** from −38 toward −45 dBFS. 
 
 ## Updates are unavailable or fail verification
 
-Use **Check for updates** in the top bar to start a manual check. If a version badge is already visible, click it to open **Updates** and choose **Download**. Launch the published EXE without elevation in a writable folder and close any other copies. If GitHub has no public stable release, try again after publication. If verification fails, keep the old player and check the [release files](https://github.com/CovERUshKA/MixDeck/releases/latest). Discard incomplete downloads. The [update guide](Installation.md) explains how to switch to manual checks.
+If **Updates** offers only **GitHub Releases** for an existing MSI installation, download `MixDeck-Setup.msi` manually and run it with MixDeck closed. To switch to `MixDeck-Setup.exe`, uninstall the old MSI first. See [Installation](Installation.md).
+
+For the wizard installation and both portable builds, open **Check for updates** or click the version badge. Choose **Download**, then **Install and restart**. Run MixDeck without elevation, check that you can replace files in the player folder and close any other copies. If verification fails, keep the old player and check the [release files](https://github.com/CovERUshKA/MixDeck/releases/latest). Discard incomplete downloads.
 
 ## A hotkey does nothing
 

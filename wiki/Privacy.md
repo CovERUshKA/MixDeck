@@ -24,7 +24,9 @@ MixDeck analyzes the levels of two frequencies in memory and reports the result.
 
 ## Network access
 
-**Automatic checks** are on by default. MixDeck requests public GitHub release information 15 seconds after launch and every six hours while running. It may read a checksum file if release metadata lacks a digest. The player EXE downloads only when you choose **Download**. Installation requires a separate click on **Install and restart**. Quitting before installation removes the temporary download.
+**Automatic checks** are on by default. MixDeck requests public GitHub release information 15 seconds after launch and every six hours while running. It may read a checksum file if release metadata lacks a digest. For wizard and portable installations, the player EXE downloads only when you choose **Download**. Installation requires a separate click on **Install and restart**. Quitting before installation removes the temporary download.
+
+For legacy MSI installations, MixDeck reports available updates. Choose **GitHub Releases** to open the release page and download the new MSI yourself.
 
 GitHub and its download service receive ordinary HTTPS requests, including your public IP address and the MixDeck client name. The updater sends no library, microphone data or account credentials.
 
@@ -37,6 +39,7 @@ To stop scheduled requests, turn off **Automatic checks** in **Updates**. The **
 | `%LOCALAPPDATA%\MixDeck\library.json` | File paths, selected track, device and mixer settings, language, hotkeys, repeat state and automatic check preference. |
 | `%ProgramFiles%\MixDeckMic\MixDeckMic.dll` | The system audio effect Windows loads for the selected input. |
 | `%ProgramFiles%\MixDeckMic\MixDeckMic.dat` | A file-backed ring buffer holds a fraction of a second of mixed audio. It can include music, phone voice and other client sounds. The mixer clears the ring when all sources stop normally. After a crash, some samples may remain. |
+| Installation folder | The wizard places the self-contained `MixDeck.exe` and the uninstaller in your chosen local folder. |
 | Player folder | A temporary `.pending` download and a `.backup.exe` copy of the previous player when installing an update. |
 | Windows registry | Effect registration, the link to one input and values used to disconnect it. |
 

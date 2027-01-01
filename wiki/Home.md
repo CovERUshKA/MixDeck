@@ -8,7 +8,7 @@ Play an audio file through the microphone you already use in a game or voice cha
 
 ## Your first track
 
-1. [Choose a build](Installation.md) from the [latest release](https://github.com/CovERUshKA/MixDeck/releases/latest). MixDeck starts in English by default. Choose **English** at the top of the window to change it.
+1. Download `MixDeck-Setup.exe` from the [latest release](https://github.com/CovERUshKA/MixDeck/releases/latest) and choose a folder in the wizard. For a portable copy or an existing MSI installation, see [Installation](Installation.md). The player starts in English by default. Choose **English** at the top of the window to change it.
 2. Before joining a call, select your microphone and open **Diagnostics** to review compatibility without sending a tone. If the device is ready, choose **Connect microphone**. Confirm the system audio effect installation. Windows will briefly interrupt audio.
 3. Run **Check signal**. Once MixDeck detects the test tones, select the same microphone in your chat app.
 4. Drag a file into the library, turn on **Send to mic** and click ▶ beside the track.
@@ -16,7 +16,7 @@ Play an audio file through the microphone you already use in a game or voice cha
 
 **Talking over music?** Enable [Auto ducking](Usage.md) to reduce the music your listeners hear while you speak. Your headphones stay at their own level.
 
-**Using your phone?** [VoxLane](https://coverushka.github.io/VoxLane/) and MixDeck 1.3.0 can use [the same microphone](Usage.md) at the same time.
+**Using your phone?** [VoxLane](https://coverushka.github.io/VoxLane/) and MixDeck 1.3.0 or later can use [the same microphone](Usage.md) at the same time.
 
 **Coming from 1.1?** The [player and microphone effect update separately](Installation.md). MixDeck automatically checks for stable releases by default. If a version badge appears in the upper right, click it and choose **Download → Install and restart** when ready. To enable ducking on an older module, choose **Diagnostics → Update module** outside a call.
 

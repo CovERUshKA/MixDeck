@@ -6,29 +6,37 @@ Open the [latest MixDeck release](https://github.com/CovERUshKA/MixDeck/releases
 
 | File | Choose it if… |
 | --- | --- |
-| `MixDeck-Setup.msi` | You want a per-user installation and a Start menu shortcut. |
-| `MixDeck-Standalone.exe` | You are unsure whether .NET is installed. This download includes the runtime. |
-| `MixDeck.exe` | You already have the .NET 10 Desktop Runtime for x64 and want the smaller file. |
+| `MixDeck-Setup.exe` | Recommended for a new installation. Choose a folder and shortcuts. The .NET runtime is included. |
+| `MixDeck-Standalone.exe` | Run a portable copy with the .NET runtime included. |
+| `MixDeck.exe` | Run a smaller portable copy using the .NET 10 Desktop Runtime for x64 already on your PC. |
 
 The **Source code** archives are for [building the app](Development.md). All downloads include MixDeckMic. You do not need a separate DLL, virtual cable or third-party equalizer.
 
-Save the EXE in a folder where your account can create and replace files. Keep a copy of the build used to connect your microphone, especially if you compile MixDeck yourself. It can help you remove an older effect that a later build cannot verify.
+**Already using the MSI?** To switch to the new wizard, close MixDeck and uninstall the old copy through **Settings → Apps → Installed apps** before running `MixDeck-Setup.exe`. Leave your audio files and `%LOCALAPPDATA%\MixDeck\library.json` in place to keep your library and hotkeys. To stay on MSI, follow the [legacy update instructions](#update-the-player).
 
 ### Verify your download
 
 If the release includes `SHA256SUMS.txt`, download it from the same release. Open PowerShell in your download folder and run the command for your file.
 
 ```powershell
-Get-FileHash -LiteralPath .\MixDeck-Standalone.exe -Algorithm SHA256
+Get-FileHash -LiteralPath .\MixDeck-Setup.exe -Algorithm SHA256
 ```
 
-For the smaller build, replace the filename with `MixDeck.exe`. Compare the `Hash` value with the entry for that file in `SHA256SUMS.txt`. Uppercase and lowercase letters are equivalent. If the values differ, do not run the file. Check the release and download it again.
+For a portable download, substitute its exact filename. Compare the `Hash` value with the entry for that file in `SHA256SUMS.txt`. Uppercase and lowercase letters are equivalent. If the values differ, do not run the file. Check the release and download it again.
+
+## Install MixDeck 1.4.1
+
+1. Run `MixDeck-Setup.exe` under your own Windows account. Choose one of the ten wizard languages.
+2. Keep the default `%LOCALAPPDATA%\Programs\MixDeck Desktop` or select a local folder where your account can replace files. Setup installs the self-contained player as `MixDeck.exe` there. The folder `%LOCALAPPDATA%\Programs\MixDeck` is reserved for MSI installations.
+3. Choose whether to add a desktop shortcut. Complete the wizard and open **MixDeck** from the Start menu.
+
+For a portable build, save the downloaded player in a writable folder and run it directly. Keep a copy of the build used to connect your microphone, especially for custom builds. You may need it to remove an older effect.
 
 ## Connect your microphone
 
 First, confirm that Windows picks up your voice. If you use WO Mic, connect your phone in the WO Mic client first. End calls and stop recording before setup. Connecting the effect restarts the Windows Audio service, which may interrupt all sound on the PC for a few seconds.
 
-1. Launch the EXE normally. The player runs without administrator privileges. It starts in English by default. To switch languages, open the **English** menu beside the globe.
+1. Open MixDeck without administrator privileges. The player starts in English by default. To switch languages, open the **English** menu beside the globe.
 2. In the microphone panel, select the input you use in chat. For WO Mic, look for **Microphone (WO Mic Device)**.
 3. Open **Diagnostics** to review audio settings without recording or sending sound. If the input is ready, click **Connect microphone**, verify the device name in the dialog and choose **Connect**.
 4. Windows requests administrator permission to register the effect. The module is unsigned. Approve the request only if you have verified the build and trust its source. If your PC blocks it, contact your administrator.
@@ -52,17 +60,17 @@ Close VoxLane and other apps using the mixer. Click the gear in the microphone p
 
 **The microphone stays connected during a player update.** Close other apps using the mixer before installing an update. Leave the audio files and `%LOCALAPPDATA%\MixDeck\library.json` in place to keep the library and shortcuts.
 
-Run the published EXE normally in a writable folder. In the top bar, click **Check for updates** to check GitHub Releases right away and open the **Updates** dialog.
+In the player's top bar, click **Check for updates** to check GitHub Releases right away and open the **Updates** dialog.
 
 **Automatic checks** are on by default. MixDeck looks for a newer public stable release 15 seconds after each launch and every six hours while running. Turn off this switch to stop scheduled checks. Manual checks remain available. Checking for a version never downloads or installs a player EXE.
 
-**MSI installation** — Choose **GitHub Releases**, download the latest `MixDeck-Setup.msi`, close the player and run the installer. This keeps Windows Installer in charge of the installed version.
+**Legacy MSI installation.** MixDeck notifies you when an update is available. Choose **GitHub Releases**, download `MixDeck-Setup.msi` manually, close the player and run the MSI.
 
-**Portable EXE**
+**Wizard installation and both portable builds**
 
 1. When a new build is available, the button in the upper-right corner turns into a bright badge showing the version. Click the badge to open **Updates**.
 2. Select **Download**. MixDeck downloads the same build type you are using and verifies the SHA-256 digest, x64 format, product name and version.
-3. Choose **Install and restart** when you can interrupt playback. MixDeck keeps a copy of the previous EXE alongside the player with a name ending in `.backup.exe`.
+3. Choose **Install and restart** when you can interrupt playback. MixDeck replaces the player in the same folder and keeps the previous EXE alongside it with a name ending in `.backup.exe`. The wizard installation keeps the name `MixDeck.exe` and your shortcuts continue to work.
 
 If you exit MixDeck before choosing **Install and restart**, the temporary file is discarded and the current player stays in place. You can download the update again later.
 
@@ -83,9 +91,9 @@ If the older DLL cannot be verified, open the EXE that installed it, choose **Mi
 
 To stop sending tracks temporarily, turn off **Send to mic** or close the player. The audio effect stays registered.
 
-Leave the effect connected if VoxLane or any other app still needs it. Otherwise close those apps first. Uninstall an MSI build through **Installed apps** in Windows.
+Leave the effect connected if VoxLane or another app still needs it. Otherwise close those apps, choose **Microphone → ⚙ → Disconnect** and approve the Windows prompt. Wait for audio to return and for **Connect microphone** to reappear.
 
-To remove the effect, choose **Microphone → ⚙ → Disconnect** and approve the Windows prompt. Wait for audio to return and for **Connect microphone** to reappear. Then close the app and remove the MSI installation or delete the portable EXE and any unwanted `.backup.exe` copies. You can also delete `%LOCALAPPDATA%\MixDeck\library.json` if you no longer want your library and settings. This leaves your original audio files intact.
+Close MixDeck. For a wizard or legacy MSI installation, uninstall MixDeck through **Settings → Apps → Installed apps**. For a portable copy, delete the player EXE. You can delete unwanted `.backup.exe` copies and, if you no longer want your library and settings, `%LOCALAPPDATA%\MixDeck\library.json`. Your original audio files stay in place.
 
 If the player cannot verify the installed DLL, try the EXE that connected it. If you lost it, retrieve the same file from the original release. For a custom build, use your saved copy of that build. Deleting the EXE alone leaves the system effect connected.
 

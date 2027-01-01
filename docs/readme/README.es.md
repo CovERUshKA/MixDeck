@@ -4,9 +4,13 @@
 
 Mezcla música y efectos de sonido con tu voz en **Windows 10 y 11 x64**. Elige en tu juego o chat de voz el mismo micrófono que usas en MixDeck. El efecto de audio MixDeckMic viene incluido y funciona sin cables virtuales.
 
-**[Descargar MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe)** con .NET incluido · [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) si ya tienes .NET Desktop Runtime 10 x64.
+- **[MixDeck-Setup.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.exe)** — Instalador recomendado con .NET incluido.
+- [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) — Versión portátil con .NET incluido.
+- [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) — Versión portátil más pequeña. Requiere [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 
-Si instalaste MixDeck mediante MSI, cierra el reproductor y ejecuta el nuevo [MixDeck-Setup.msi](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) para actualizarlo.
+Elige la carpeta de `MixDeck.exe` en el asistente. Se añadirá un acceso directo al menú Inicio y, si quieres, otro al escritorio.
+
+Para actualizar una instalación MSI, descarga `MixDeck-Setup.msi` manualmente de [GitHub Releases](https://github.com/CovERUshKA/MixDeck/releases/latest), cierra MixDeck y ejecuta el archivo. Si prefieres pasar a `MixDeck-Setup.exe`, desinstala primero la versión MSI.
 
 ![Biblioteca, reproductor y mezclador de MixDeck en inglés](../images/mixdeck.png)
 
@@ -14,7 +18,7 @@ Si instalaste MixDeck mediante MSI, cierra el reproductor y ejecuta el nuevo [Mi
 
 ## Conecta el micrófono y comprueba la señal
 
-1. Cierra las llamadas y abre el EXE. MixDeck se inicia en inglés. Selecciona **English → Español** en la parte superior de la ventana.
+1. Cierra las llamadas y abre MixDeck. MixDeck se inicia en inglés. Selecciona **English → Español** en la parte superior de la ventana.
 2. Elige tu micrófono y pulsa **Conectar micrófono → Conectar**. Si usas WO Mic, conecta primero el teléfono.
 3. Windows pedirá permisos de administrador y el sonido se interrumpirá unos segundos. El módulo no tiene firma digital. Acepta solo si confías en el archivo y su procedencia.
 4. Pulsa **Comprobar señal → Comprobar**. La prueba dura aproximadamente dos segundos. Quienes estén en el chat podrían oír el tono incluso si el envío está desactivado. MixDeck no guarda ninguna grabación.
@@ -42,7 +46,7 @@ Selecciona el mismo micrófono con el efecto MixDeckMic (APO) en [VoxLane](https
 
 ## Antes de eliminar MixDeck
 
-Si VoxLane u otra aplicación sigue usando el efecto, déjalo conectado. Si ya no lo necesitas, selecciona **Micrófono → ⚙ → Desconectar** y acepta la solicitud de Windows. Espera a que vuelva el sonido antes de cerrar MixDeck y borrar el EXE.
+Si VoxLane u otra aplicación sigue usando el efecto, déjalo conectado. Si ya no lo necesitas, selecciona **Micrófono → ⚙ → Desconectar** y acepta la solicitud de Windows. Espera a que vuelva el sonido antes de cerrar MixDeck. Desinstala la aplicación desde la configuración de Windows o borra el EXE portátil.
 
 ## Novedades de la versión 1.2.0
 
@@ -50,6 +54,6 @@ Si VoxLane u otra aplicación sigue usando el efecto, déjalo conectado. Si ya n
 - Pulsa **Atenuación automática** en **Mezclador** para ajustar el umbral de voz y el porcentaje de reducción. Actívala con el interruptor de la derecha. Cuando hablas, la música baja de volumen para los demás y se mantiene igual en tus auriculares.
 - Si todavía usas el módulo de la versión 1.1, pulsa **Actualizar módulo** fuera de una llamada. La actualización requiere permisos de administrador y reinicia el servicio de audio de Windows.
 - Pulsa **Buscar actualizaciones** en la parte superior para iniciar una búsqueda manual y abrir **Actualizaciones**. Allí puedes desactivar **Búsqueda automática**. De forma predeterminada, MixDeck consulta GitHub Releases al iniciar y cada 6 horas.
-- Cuando hay una versión nueva, el botón de la esquina superior derecha muestra el número **vX.Y.Z** en un color destacado. Púlsalo y elige **Descargar → Instalar y reiniciar**. La descarga y la instalación solo empiezan cuando tú las solicitas.
+- La nueva versión instalada y las dos portátiles se actualizan desde la aplicación. El instalador conserva la carpeta elegida. Cuando hay una versión nueva, el botón de la esquina superior derecha muestra el número **vX.Y.Z** en un color destacado. Púlsalo y elige **Descargar → Instalar y reiniciar**. La descarga y la instalación solo empiezan cuando tú las solicitas.
 
 Consulta la [Wiki](../../wiki/Home.md) para ver los formatos compatibles, las opciones del mezclador y las soluciones a problemas frecuentes.

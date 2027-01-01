@@ -6,7 +6,7 @@ Play a sound effect, a song or a countdown through the **microphone you already 
 
 Use your Android phone as a microphone with [VoxLane](https://coverushka.github.io/VoxLane/). MixDeck can play tracks through the same input and reduce the music level when you speak.
 
-**[Download for Windows x64](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe)** · [All builds and checksums](https://github.com/CovERUshKA/MixDeck/releases/latest) · [User guide](wiki/Home.md) · [Troubleshooting](wiki/Troubleshooting.md)
+**[Download the Windows x64 installer](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.exe)** · [All builds and checksums](https://github.com/CovERUshKA/MixDeck/releases/latest) · [User guide](wiki/Home.md) · [Troubleshooting](wiki/Troubleshooting.md)
 
 ![English MixDeck window with a five-track library, keyboard shortcuts, microphone selection and separate voice, music and headphone controls](docs/images/mixdeck.png)
 
@@ -16,11 +16,15 @@ Use your Android phone as a microphone with [VoxLane](https://coverushka.github.
 
 | File | Requirements |
 | --- | --- |
-| [**MixDeck-Setup.msi**](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) | Optional per-user installer for Windows 10/11 x64. Adds a Start menu shortcut. |
-| [**MixDeck-Standalone.exe**](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) | Recommended for Windows 10/11 x64. Includes the .NET runtime. |
-| [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) | Smaller download for PCs with the [.NET 10 Desktop Runtime for x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). |
+| **[MixDeck-Setup.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.exe)** | Recommended installer with .NET included. |
+| [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) | Portable version with .NET included. |
+| [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) | Smaller portable version. Requires [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). |
 
-Choose **one** download. Run the MSI to install MixDeck for your Windows account, or keep a portable EXE in a writable folder. Start the player without administrator privileges. All downloads include the MixDeckMic effect. You decide when to connect it to a microphone. The app starts in English. Use the globe menu in the title bar to switch languages.
+Choose **one** download for Windows 10/11 x64. In the setup wizard, select a folder for `MixDeck.exe`. You’ll get a Start menu shortcut and can also add one to the desktop. For a portable version, keep the EXE in a writable folder.
+
+Already using the MSI? To stay on MSI, download `MixDeck-Setup.msi` manually from [GitHub Releases](https://github.com/CovERUshKA/MixDeck/releases/latest) and run it with MixDeck closed. To switch to `MixDeck-Setup.exe`, uninstall the MSI version first.
+
+Start the player without administrator privileges. All downloads include the MixDeckMic effect. You decide when to connect it to a microphone. The app starts in English. Use the globe menu in the title bar to switch languages.
 
 ## Play your first track
 
@@ -57,7 +61,8 @@ Click **Check for updates** in the top bar to check GitHub Releases and open **U
 
 When a newer stable build is available, click the bright version badge. Before updating, close VoxLane and other apps using the mixer. Your library, shortcuts and settings stay in `%LOCALAPPDATA%\MixDeck\library.json`.
 
-- **MSI installation** — Choose **GitHub Releases**, download the new **MixDeck-Setup.msi**, close MixDeck and run the installer.
+- **New installer** — Choose **Download → Install and restart** and follow the wizard. MixDeck updates in its current folder.
+- **Existing MSI installation** — Choose **GitHub Releases** in the update window, download `MixDeck-Setup.msi` manually, close MixDeck and run the file.
 - **Portable EXE** — Choose **Download → Install and restart**. MixDeck checks the SHA-256 digest, architecture and version and keeps a backup of the old EXE. Download and installation each require your approval. If you quit before installing, MixDeck discards the temporary file.
 
 Updating the player leaves the microphone effect connected. The 1.1 module still plays tracks. For ducking, end calls and choose **Diagnostics → Update module** or open **Auto ducking → Update module**. Updating a verified older module needs administrator approval and briefly interrupts Windows audio. [See the upgrade guide](wiki/Installation.md).
@@ -84,7 +89,7 @@ MixDeckMic is a user-mode Windows Audio Processing Object (APO) built in C++. It
 
 - **Compatibility varies by driver.** Version 1.3.0 passed offline tests with simulated voice and music sources. A live microphone test is still pending. Drivers may reserve the effect slot or bypass processing. MixDeck leaves existing third-party effects in place. Chat noise suppression may filter music.
 - **Every app using the processed input can hear the mix.** Your voice returns to its normal level when playback stops. Use the chat app’s mute control when you need privacy.
-- **Keep the effect connected** if VoxLane or another app still needs it. Otherwise close those apps, choose **Microphone → ⚙ → Disconnect** and wait for audio to return. Close MixDeck. Remove an MSI installation from Windows **Installed apps** or delete the portable EXE.
+- **Keep the effect connected** if VoxLane or another app still needs it. Otherwise close those apps, choose **Microphone → ⚙ → Disconnect** and wait for audio to return. Close MixDeck. Remove the installed version from Windows **Installed apps** or delete the portable EXE.
 
 [Setup and removal](wiki/Installation.md) · [Mixer controls](wiki/Usage.md) · [Privacy and local files](wiki/Privacy.md) · [Report a problem](https://github.com/CovERUshKA/MixDeck/issues/new/choose)
 

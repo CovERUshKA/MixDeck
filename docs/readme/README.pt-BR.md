@@ -4,9 +4,13 @@
 
 Toque músicas e efeitos sonoros junto com a sua voz no **Windows 10 ou 11 x64**. Selecione no jogo ou chat de voz o mesmo microfone que você usa no MixDeck. O efeito de áudio MixDeckMic já vem no aplicativo e dispensa cabos virtuais.
 
-**[Baixar MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe)** com .NET incluído · [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) para quem já tem o .NET Desktop Runtime 10 x64.
+- **[MixDeck-Setup.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.exe)** — Instalador recomendado com .NET incluído.
+- [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) — Versão portátil com .NET incluído.
+- [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) — Versão portátil menor. Requer o [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 
-Se você instalou o MixDeck via MSI, feche o player e execute o novo [MixDeck-Setup.msi](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) para atualizar.
+Escolha a pasta do `MixDeck.exe` no assistente. Ele cria um atalho no menu Iniciar e, se quiser, outro na área de trabalho.
+
+Para atualizar a versão MSI, baixe o `MixDeck-Setup.msi` manualmente no [GitHub Releases](https://github.com/CovERUshKA/MixDeck/releases/latest), feche o MixDeck e execute o arquivo. Para mudar para o `MixDeck-Setup.exe`, desinstale primeiro a versão MSI.
 
 ![Biblioteca, player e mixer do MixDeck em inglês](../images/mixdeck.png)
 
@@ -14,7 +18,7 @@ Se você instalou o MixDeck via MSI, feche o player e execute o novo [MixDeck-Se
 
 ## Conecte o microfone e teste o sinal
 
-1. Encerre as chamadas e abra o EXE. O MixDeck inicia em inglês. No topo da janela, clique em **English** e escolha **Português (BR)**.
+1. Encerre as chamadas e abra o MixDeck. O MixDeck inicia em inglês. No topo da janela, clique em **English** e escolha **Português (BR)**.
 2. Selecione o microfone e clique em **Conectar microfone → Conectar**. Se você usa o WO Mic, conecte o celular primeiro.
 3. O Windows vai pedir permissão de administrador e interromper o áudio por alguns segundos. O módulo não tem assinatura digital. Só autorize se confiar no arquivo e na origem dele.
 4. Clique em **Testar sinal → Testar**. O teste dura cerca de dois segundos. Quem estiver no chat poderá ouvir o tom mesmo com o envio desativado. Nenhuma gravação é salva.
@@ -42,7 +46,7 @@ Selecione o mesmo microfone com o efeito MixDeckMic (APO) no [VoxLane](https://c
 
 ## Antes de remover o MixDeck
 
-Se o VoxLane ou outro aplicativo ainda usar o efeito, mantenha-o conectado. Se não precisar mais dele, clique em **Microfone → ⚙ → Desconectar** e confirme a solicitação do Windows. Espere o áudio voltar antes de fechar o MixDeck e excluir o EXE.
+Se o VoxLane ou outro aplicativo ainda usar o efeito, mantenha-o conectado. Se não precisar mais dele, clique em **Microfone → ⚙ → Desconectar** e confirme a solicitação do Windows. Espere o áudio voltar antes de fechar o MixDeck. Desinstale o aplicativo nas configurações do Windows ou exclua o EXE portátil.
 
 ## Novidades da versão 1.2.0
 
@@ -50,6 +54,6 @@ Se o VoxLane ou outro aplicativo ainda usar o efeito, mantenha-o conectado. Se n
 - No **Mixer**, clique em **Atenuação automática** para ajustar o limiar de voz e a porcentagem de redução. Ative a função com a chave à direita. Quando você fala, o volume da música diminui para os outros participantes e continua igual nos seus fones.
 - Se ainda usa o módulo da versão 1.1, clique em **Atualizar módulo** fora de uma chamada. A atualização exige permissão de administrador e reinicia o serviço de áudio do Windows.
 - No topo da janela, clique em **Verificar atualizações** para iniciar uma busca manual e abrir **Atualizações**. Lá você pode desativar as **Verificações automáticas**. Por padrão, o MixDeck consulta o GitHub Releases a cada inicialização e a cada 6 horas.
-- Quando há uma versão nova, o botão no canto superior direito passa a exibir o número **vX.Y.Z** em destaque. Clique nele e escolha **Baixar → Instalar e reiniciar**. O download e a instalação só começam quando você os solicita.
+- A nova versão instalada e as duas portáteis podem ser atualizadas pelo aplicativo. O instalador mantém a pasta escolhida. Quando há uma versão nova, o botão no canto superior direito passa a exibir o número **vX.Y.Z** em destaque. Clique nele e escolha **Baixar → Instalar e reiniciar**. O download e a instalação só começam quando você os solicita.
 
 Consulte a [Wiki](../../wiki/Home.md) para ver os formatos compatíveis, ajustar o mixer e resolver problemas comuns.

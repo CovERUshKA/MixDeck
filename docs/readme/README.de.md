@@ -10,14 +10,17 @@ Spielen Sie Musik und kurze Sounds direkt über Ihr gewohntes Mikrofon ab. Der W
 
 ## Download für Windows 10 und 11 x64
 
-Wählen Sie eine der beiden Dateien. Beide enthalten das Mikrofonmodul.
+Wählen Sie eine Datei. Alle drei Varianten enthalten das Mikrofonmodul.
 
-- [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) enthält die .NET-Laufzeit. Wählen Sie diese Datei, wenn Sie unsicher sind.
-- [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) ist kleiner und setzt die **.NET Desktop Runtime 10 x64** voraus.
+- **[MixDeck-Setup.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.exe)** — Empfohlenes Installationsprogramm mit .NET.
+- [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) — Portable Version mit .NET.
+- [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) — Kleinere portable Version. Erfordert die [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 
-Wenn Sie MixDeck per MSI installiert haben, schließen Sie den Player und führen Sie zum Aktualisieren die neue [MixDeck-Setup.msi](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) aus.
+Wählen Sie im Assistenten einen Ordner für `MixDeck.exe`. Eine Verknüpfung wird im Startmenü angelegt, auf Wunsch auch auf dem Desktop.
 
-Bewahren Sie die verwendete EXE auf. Sie brauchen sie später, um das Modul zu trennen.
+Für ein Update der MSI-Version laden Sie `MixDeck-Setup.msi` manuell von [GitHub Releases](https://github.com/CovERUshKA/MixDeck/releases/latest) herunter. Schließen Sie MixDeck und starten Sie die Datei. Vor dem Wechsel zu `MixDeck-Setup.exe` deinstallieren Sie bitte die MSI-Version.
+
+Bei einer portablen Version behalten Sie die EXE, damit Sie das Mikrofonmodul bei Bedarf trennen können.
 
 ## Mikrofon einrichten und testen
 
@@ -50,7 +53,7 @@ Wählen Sie in [VoxLane](https://coverushka.github.io/VoxLane/), in MixDeck ab V
 
 Getestet mit **WO Mic Device unter Windows 11 x64**. Andere Mikrofone hängen vom Treiber und den verfügbaren Audioeffekten ab. Exklusiver Zugriff kann den Effekt umgehen. Bei Aussetzern prüfen Sie die Rauschunterdrückung im Chat. Lassen Sie die Windows-Schutzfunktionen aktiviert.
 
-Lassen Sie den Effekt verbunden, wenn VoxLane oder eine andere App ihn noch nutzt. Wenn Sie den Effekt nicht mehr benötigen, wählen Sie vor dem Löschen der EXE **Mikrofon → ⚙ → Trennen**. Bestätigen Sie die Windows-Abfrage und warten Sie, bis der Ton zurückkehrt.
+Lassen Sie den Effekt verbunden, wenn VoxLane oder eine andere App ihn noch nutzt. Wenn Sie den Effekt nicht mehr benötigen, wählen Sie **Mikrofon → ⚙ → Trennen**. Bestätigen Sie die Windows-Abfrage und warten Sie, bis der Ton zurückkehrt. Deinstallieren Sie MixDeck über die Windows-Einstellungen oder löschen Sie die portable EXE.
 
 ## Neu in Version 1.2.0
 
@@ -58,6 +61,6 @@ Lassen Sie den Effekt verbunden, wenn VoxLane oder eine andere App ihn noch nutz
 - Klicken Sie unter **Mixer** auf **Auto-Ducking** und legen Sie die Sprachschwelle und die Absenkung in Prozent fest. Aktivieren Sie die Funktion mit dem Schalter rechts. Wenn Sie sprechen, wird die Musik für Ihre Gesprächspartner leiser. Der Kopfhörerpegel bleibt gleich.
 - Verwenden Sie noch das Modul aus Version 1.1, wählen Sie außerhalb eines Anrufs **Modul aktualisieren**. Dafür sind Administratorrechte erforderlich. Windows startet den Audiodienst kurz neu.
 - **Nach Updates suchen** oben im Fenster startet eine manuelle Suche und öffnet **Updates**. Dort können Sie **Automatische Suche** ausschalten. Standardmäßig prüft MixDeck GitHub Releases bei jedem Start und alle 6 Stunden.
-- Bei einer neuen Version erscheint oben rechts anstelle der Schaltfläche die farbig hervorgehobene Versionsnummer **vX.Y.Z**. Klicken Sie darauf und wählen Sie **Herunterladen → Installieren und neu starten**. Download und Installation starten jeweils erst auf Ihren Klick.
+- Die neue Installation und beide portablen Versionen lassen sich direkt in der App aktualisieren. Der Installationsordner bleibt erhalten. Bei einer neuen Version erscheint oben rechts anstelle der Schaltfläche die farbig hervorgehobene Versionsnummer **vX.Y.Z**. Klicken Sie darauf und wählen Sie **Herunterladen → Installieren und neu starten**. Download und Installation starten jeweils erst auf Ihren Klick.
 
 [Wiki](../../wiki/Home.md) · [Fehlersuche](../../wiki/Troubleshooting.md) · [Alle Versionen](https://github.com/CovERUshKA/MixDeck/releases)

@@ -10,18 +10,21 @@ MixDeck은 게임이나 음성 채팅에서 사용하던 마이크에 음악과 
 
 ## 다운로드
 
-Windows 10 / 11 x64에서 사용할 수 있습니다. 아래 두 파일 중 하나를 선택하세요.
+Windows 10 / 11 x64에서 사용할 수 있습니다. 아래 파일 중 하나를 선택하세요.
 
-- [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) — 런타임이 포함되어 있습니다. .NET 설치 여부를 모른다면 이 파일을 받으세요.
-- [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) — .NET 10 Desktop Runtime x64가 이미 설치된 PC용으로 파일 크기가 더 작습니다.
+- **[MixDeck-Setup.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.exe)** — .NET이 포함된 권장 설치 파일입니다.
+- [MixDeck-Standalone.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) — .NET이 포함된 무설치 버전입니다.
+- [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) — 용량이 작은 무설치 버전입니다. [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)가 필요합니다.
 
-MSI로 설치한 경우 MixDeck을 종료하고 새 [MixDeck-Setup.msi](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Setup.msi) 파일을 실행하여 업데이트하세요.
+설치 마법사에서 `MixDeck.exe`를 설치할 폴더를 선택하세요. 시작 메뉴에 바로 가기가 추가되며 원하면 바탕 화면에도 만들 수 있습니다.
 
-두 버전 모두 MixDeckMic 오디오 효과 모듈을 포함합니다. **마이크 연결에 사용한 EXE 파일을 보관하세요.** 모듈을 제거할 때 필요합니다.
+MSI 버전을 계속 사용하려면 [GitHub Releases](https://github.com/CovERUshKA/MixDeck/releases/latest)에서 `MixDeck-Setup.msi`를 직접 다운로드하고 MixDeck을 종료한 후 파일을 실행해 업데이트하세요. `MixDeck-Setup.exe`로 전환하려면 먼저 MSI 버전을 제거하세요.
+
+세 버전 모두 MixDeckMic 오디오 효과 모듈을 포함합니다. 무설치 버전에서는 나중에 모듈 연결을 해제할 수 있도록 EXE를 보관하세요.
 
 ## 처음 사용하는 방법
 
-1. 음성 채팅에 참여하기 전에 EXE를 실행하세요. 기본 언어는 영어입니다. 창 상단의 **English** 메뉴에서 **한국어**를 선택하세요.
+1. 음성 채팅에 참여하기 전에 MixDeck를 실행하세요. 기본 언어는 영어입니다. 창 상단의 **English** 메뉴에서 **한국어**를 선택하세요.
 2. **마이크**에서 평소 쓰는 입력 장치를 선택한 다음 **마이크 연결 → 연결**을 누르세요. 모듈에 디지털 서명이 없으므로 출처를 신뢰할 수 있는지 확인한 후 Windows 관리자 권한 요청을 승인하세요. 모듈을 연결하거나 해제하면 PC 소리가 몇 초 동안 끊깁니다.
 3. **신호 확인 → 확인**을 누르세요. 약 2초 동안 테스트음을 확인하며 녹음은 저장하지 않습니다. 마이크 전송이 꺼져 있어도 통화 상대방에게 테스트음이 들릴 수 있습니다. 신호가 감지되면 게임이나 채팅 앱에서도 같은 마이크를 선택하세요.
 4. **추가**를 누르거나 오디오 파일을 라이브러리로 끌어다 놓으세요. **마이크 전송**을 켜고 **마이크로 보내는 음악** 음량을 낮춘 뒤 트랙 옆 ▶를 누르세요.
@@ -46,12 +49,12 @@ MSI로 설치한 경우 MixDeck을 종료하고 새 [MixDeck-Setup.msi](https://
 - Windows가 디코딩할 수 있는 MP3, WAV, FLAC, M4A, AAC, WMA 파일을 지원합니다. 라이브러리에는 경로를 저장하므로 파일을 옮겼다면 다시 추가하세요.
 - 마이크는 한 번에 한 대만 연결할 수 있습니다. 드라이버나 녹음 모드에 따라 시스템 효과가 적용되지 않을 수 있습니다. 테스트를 통과해도 음악이 끊긴다면 채팅 앱의 잡음 억제 및 자동 게인 조절 설정을 확인하세요.
 - 트랙을 일시 정지하거나 중지하면 목소리가 원래 음량으로 돌아옵니다. 목소리를 차단하려면 채팅 앱에서 마이크를 음소거하세요.
-- VoxLane이나 다른 앱에서 효과를 계속 사용한다면 연결을 유지하세요. 더 이상 필요 없다면 **마이크 → ⚙ → 연결 해제**를 선택한 후 승인하세요. 소리가 돌아오면 앱을 닫고 EXE를 삭제하세요. 라이브러리, 설정, 단축키는 `%LOCALAPPDATA%\MixDeck\library.json`에 저장됩니다.
+- VoxLane이나 다른 앱에서 효과를 계속 사용한다면 연결을 유지하세요. 더 이상 필요 없다면 **마이크 → ⚙ → 연결 해제**를 선택한 후 승인하세요. 소리가 돌아오면 앱을 닫으세요. 설치 버전은 Windows 설정에서 제거하고 무설치 버전은 EXE 파일을 삭제하세요. 라이브러리, 설정, 단축키는 `%LOCALAPPDATA%\MixDeck\library.json`에 저장됩니다.
 
 ## 1.2.0의 새로운 기능
 
 - **마이크 → 진단**에서 녹음하거나 테스트음을 보내지 않고 입력 설정과 호환성을 확인합니다. 실제로 소리가 전달되는지 확인하려면 통화 전에 **신호 확인**을 누르세요.
 - **믹서 → 자동 더킹**을 눌러 **음성 감지 기준**과 **음악 감소량**(%)을 설정하세요. 오른쪽 스위치를 켜면 말하는 동안 마이크로 보내는 음악만 작아지고 헤드폰 음량은 그대로 유지됩니다. 모듈 버전이 1.1이라면 **모듈 업데이트**를 누르세요. 관리자 권한이 필요하고 Windows 오디오 서비스가 다시 시작되므로 먼저 통화를 종료하세요.
-- 창 상단의 **업데이트 확인**을 누르면 수동 확인이 시작되고 **업데이트** 창이 열립니다. 기본으로 켜져 있는 **업데이트 자동 확인**은 앱을 시작할 때와 6시간마다 GitHub Releases를 확인합니다. 이 기능은 언제든지 끌 수 있습니다. 새 버전이 있으면 오른쪽 위 버튼이 **vX.Y.Z** 형태의 버전 번호로 바뀌고 밝게 표시됩니다. 이 버튼을 누른 뒤 **다운로드 → 설치 후 다시 시작**을 선택하세요. 다운로드와 설치는 자동으로 진행되지 않습니다.
+- 창 상단의 **업데이트 확인**을 누르면 수동 확인이 시작되고 **업데이트** 창이 열립니다. 기본으로 켜져 있는 **업데이트 자동 확인**은 앱을 시작할 때와 6시간마다 GitHub Releases를 확인합니다. 이 기능은 언제든지 끌 수 있습니다. 새 설치 파일로 설치한 버전과 두 무설치 버전 모두 앱에서 업데이트할 수 있습니다. 설치 폴더는 그대로 유지됩니다. 새 버전이 있으면 오른쪽 위 버튼이 **vX.Y.Z** 형태의 버전 번호로 바뀌고 밝게 표시됩니다. 이 버튼을 누른 뒤 **다운로드 → 설치 후 다시 시작**을 선택하세요. 다운로드와 설치는 자동으로 진행되지 않습니다.
 
 자세한 사용법과 문제 해결 방법은 [Wiki](../../wiki/Home.md)에서 확인하세요.
