@@ -2,6 +2,7 @@ using static MixDeck.L;
 using System.Windows;
 using System.Diagnostics;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 
 namespace MixDeck;
 
@@ -11,17 +12,36 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if(e.Args is ["--link" or "--unlink", var arg] && Guid.TryParse(arg,out Guid device))
+        if(e.Args.FirstOrDefault()==UpdateInstaller.Switch)
+        {
+            try
+            {
+                if(MicSetup.IsAdmin)throw new InvalidOperationException();
+                UpdateInstaller.Finish(e.Args);
+                Shutdown(0);
+            }
+            catch
+            {
+                L.Use(Options.Read().Language);
+                MessageBox.Show(T("UpdateFailed"),"MixDeck",MessageBoxButton.OK,MessageBoxImage.Warning);
+                Shutdown(1);
+            }
+            return;
+        }
+        if(e.Args is ["--link" or "--unlink" or "--upgrade", var arg] && Guid.TryParse(arg,out Guid device))
         {
             L.Use(Options.Read().Language);
             int rc=0;
             try
             {
-                if(e.Args[0]=="--link") MicSetup.Attach(device);
+                bool upgrade=e.Args[0]=="--upgrade";
+                if(upgrade) MicSetup.VerifyUpgrade(device);
+                else if(e.Args[0]=="--link") MicSetup.Attach(device);
                 else if(device==MicSetup.Selected) MicSetup.Detach();
                 else throw new InvalidOperationException(T("MicChanged"));
-                rc=2;
-                RestartAudio();
+                bool changed=!upgrade;
+                try { RestartAudio(upgrade ? ()=>{MicSetup.Upgrade(device);changed=true;} : null); }
+                catch { if(changed)rc=2;throw; }
                 if(e.Args[0]=="--unlink") MicSetup.RemoveFilesIfFree();
                 rc=0;
             }
@@ -45,7 +65,43 @@ public partial class App : Application
         MainWindow=window;
         window.Show();
     }
-    private static void RestartAudio()
+    [DllImport("advapi32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+    static extern IntPtr OpenSCManager(string? machine,string? database,uint access);
+    [DllImport("advapi32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+    static extern IntPtr OpenService(IntPtr manager,string service,uint access);
+    [DllImport("advapi32.dll",SetLastError=true)]
+    static extern bool QueryServiceStatus(IntPtr service,[Out] uint[] status);
+    [DllImport("advapi32.dll")]
+    static extern bool CloseServiceHandle(IntPtr handle);
+
+    // sc.exe issues a request. Wait for the service to actually release the
+    // capture graph before replacing either file or asking Windows to start it.
+    private static void WaitForAudio(uint state)
+    {
+        var manager=OpenSCManager(null,null,1); // SC_MANAGER_CONNECT
+        if(manager==IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
+        IntPtr service=IntPtr.Zero;
+        try
+        {
+            service=OpenService(manager,"Audiosrv",4); // SERVICE_QUERY_STATUS
+            if(service==IntPtr.Zero)throw new Win32Exception(Marshal.GetLastWin32Error());
+            var status=new uint[7]; // SERVICE_STATUS
+            for(int i=0;i<80;i++)
+            {
+                if(!QueryServiceStatus(service,status))throw new Win32Exception(Marshal.GetLastWin32Error());
+                if(status[1]==state)return;
+                Thread.Sleep(125);
+            }
+            throw new TimeoutException(T("AudioService"));
+        }
+        finally
+        {
+            if(service!=IntPtr.Zero)CloseServiceHandle(service);
+            CloseServiceHandle(manager);
+        }
+    }
+
+    private static void RestartAudio(Action? upgrade=null)
     {
         int Run(string action)
         {
@@ -56,14 +112,29 @@ public partial class App : Application
         }
         int stop=Run("stop");
         if(stop!=0 && stop!=1062) throw new Win32Exception(stop);
-        for(int i=0;i<20;i++)
+        try
         {
-            Thread.Sleep(500);
-            int start=Run("start");
-            if(start==0) { Thread.Sleep(2000); return; }
-            if(start is not (1056 or 1061)) throw new Win32Exception(start);
+            WaitForAudio(1); // SERVICE_STOPPED
+            if(upgrade!=null)
+                for(int i=0;;i++)
+                {
+                    Thread.Sleep(400);
+                    try { upgrade(); break; }
+                    catch(System.IO.IOException ex) when((ex.HResult & 0xffff) is 32 or 33 && i<10) { }
+                }
         }
-        throw new TimeoutException(T("AudioService"));
+        finally
+        {
+            bool running=false;
+            for(int i=0;i<20;i++)
+            {
+                Thread.Sleep(500);
+                int start=Run("start");
+                if(start==0 || (start==1056 && i>=3)) { WaitForAudio(4);Thread.Sleep(1200); running=true;break; }
+                if(start is not (1056 or 1061)) throw new Win32Exception(start);
+            }
+            if(!running)throw new TimeoutException(T("AudioService"));
+        }
     }
     protected override void OnExit(ExitEventArgs e)
     {

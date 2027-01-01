@@ -8,19 +8,34 @@ To preview a track privately, switch off **Send to mic** and choose your headpho
 
 > **Voice during playback** adjusts your voice only while the effect mixes in music. Even at 0%, your voice becomes audible again when you pause, stop the track or close MixDeck. For a private conversation, mute your microphone in every app using it.
 
+## Diagnostics and Auto ducking
+
+**Diagnostics** reads settings for the selected device and the installed audio effect. It does not start a recording or send a test tone. If the last signal test used this input, its result can appear in the report.
+
+**Auto ducking** measures microphone levels locally inside the audio effect. It sends a music gain value to the player. The detection algorithm does not transcribe speech or save voice samples.
+
 ## What happens during a signal check?
 
 When you run **Check signal**, the player briefly opens the selected input and sends test tones through it. The check works even when **Send to mic** is off. Run it before joining a call to avoid sending test tones to others.
 
 MixDeck analyzes the levels of two frequencies in memory and reports the result. It does not save a recording of your conversation. During normal playback, the system effect processes your voice in the Windows audio stream. The player receives status information, the sample rate and the peak signal level.
 
+## Network access
+
+**Automatic checks** are on by default. MixDeck requests public GitHub release information 15 seconds after launch and every six hours while running. It may read a checksum file if release metadata lacks a digest. The player EXE downloads only when you choose **Download**. Installation requires a separate click on **Install and restart**. Quitting before installation removes the temporary download.
+
+GitHub and its download service receive ordinary HTTPS requests, including your public IP address and the MixDeck client name. The updater sends no library, microphone data or account credentials.
+
+To stop scheduled requests, turn off **Automatic checks** in **Updates**. The **Check for updates** button opens that dialog and starts a manual check. **GitHub Releases** opens GitHub in your browser. Local playback and microphone mixing work offline.
+
 ## What stays on the PC?
 
 | Location | Contents |
 | --- | --- |
-| `%LOCALAPPDATA%\MixDeck\library.json` | File paths, selected track, device and mixer settings, language, hotkeys and repeat state. |
+| `%LOCALAPPDATA%\MixDeck\library.json` | File paths, selected track, device and mixer settings, language, hotkeys, repeat state and automatic check preference. |
 | `%ProgramFiles%\MixDeckMic\MixDeckMic.dll` | The system audio effect Windows loads for the selected input. |
 | `%ProgramFiles%\MixDeckMic\MixDeckMic.dat` | A ring buffer holding the last fraction of a second of music, status and levels. The player clears the audio buffer on a normal stop. After a crash, some data may remain until the next launch. |
+| Player folder | A temporary `.pending` download and a `.backup.exe` copy of the previous player when installing an update. |
 | Windows registry | Effect registration, the link to one input and values used to disconnect it. |
 
 The library points to your original audio files. Access to files in a cloud folder or on a network drive depends on that service. MixDeck requires no account and does not upload tracks to a server.

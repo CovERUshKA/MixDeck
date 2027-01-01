@@ -19,6 +19,11 @@ internal sealed class Options
     public bool Send { get; set; }=true;
     public bool Loop { get; set; }
     public bool Keys { get; set; }=true;
+    public bool AutoDuck { get; set; }
+    public int DuckDepth { get; set; }=70;
+    public int DuckThreshold { get; set; }=-38;
+    public bool AutomaticUpdates { get; set; }=true;
+    public DateTimeOffset? LastUpdateCheck { get; set; }
     // Missing entries come from pre-1.1 libraries. Null means deliberately unassigned.
     public Dictionary<string,Hotkey?> TrackHotkeys { get; set; }=new(StringComparer.OrdinalIgnoreCase);
     private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MixDeck");

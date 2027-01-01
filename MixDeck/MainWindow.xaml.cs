@@ -83,7 +83,7 @@ public partial class MainWindow : Window
         }
         if(!Monitor.IsEnabled) MonitorNumber.Text=T("Off");
         Toast.Visibility=Visibility.Collapsed;
-        LoopStyle(); ShowLibrary(); CheckLabels(); Tick();
+        LoopStyle(); ShowLibrary(); CheckLabels(); UpdateBadge(); Tick();
         Save();
     }
     void Ready(object sender,RoutedEventArgs e)
@@ -95,6 +95,9 @@ public partial class MainWindow : Window
         Tracks.ItemsSource=list;
         CollectionViewSource.GetDefaultView(list).Filter=x=> x is Song s && s.Title.Contains(Search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase);
         Music.Value=prefs.Music; Voice.Value=prefs.Voice; Monitor.Value=prefs.Monitor;
+        prefs.DuckDepth=Math.Clamp(prefs.DuckDepth,1,100);
+        prefs.DuckThreshold=Math.Clamp(prefs.DuckThreshold,-60,-20);
+        DuckSwitch.IsChecked=prefs.AutoDuck;
         engine.Loop=prefs.Loop;
         LoopStyle();
         ready=true;
@@ -102,6 +105,7 @@ public partial class MainWindow : Window
         AddFiles(prefs.Files??new(),prefs.Selected,restoring:true);
         if(initial.Length>0) AddFiles(initial);
         Tick(); timer.Start();
+        StartUpdateSchedule();
     }
     protected override void OnClosed(EventArgs e)
     {
@@ -110,9 +114,10 @@ public partial class MainWindow : Window
         lifetime.Cancel(); scan?.Cancel();
         UnregisterKeys();
         if(source!=null && !source.IsDisposed) source.RemoveHook(HotKeyHook);
-        if(ready) Save();
+        bool saved=ready && Save();
         engine.Dispose();
         bridge.Dispose();
+        FinishUpdates(saved);
         base.OnClosed(e);
     }
     void Notify(string msg)
@@ -156,6 +161,8 @@ public partial class MainWindow : Window
                 play&&!mixed ? Brushes.SandyBrown:ColorOf("Mint");
         }
         OutputPeak.Update(active ? bridge.Peak : 0);
+        var duck=mixed && prefs.AutoDuck ? bridge.DuckGain : 1f;
+        DuckMeter.Text=duck<.99f ? $"−{(1f-duck)*100:0}%" : "";
         if(shownPlay!=play)
         {
             PlayGlyph.Data=play?Bars:Tri;

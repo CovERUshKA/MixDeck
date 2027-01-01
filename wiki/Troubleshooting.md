@@ -8,6 +8,18 @@ Start with a short, familiar audio file, headphones and one microphone. These ch
 | Microphone effect | Outside a call, choose **Check signal → Check**. | A successful check means the test tones reached the selected Windows input. This test generates its own signal, independent of the file. |
 | Track in chat | Enable **Send to mic**, raise **Music in mic** above 0%, choose the same input in chat and start the track. | If the first two checks passed and chat is silent, check the chat app's voice settings. |
 
+## Inspect your microphone without sending a tone
+
+Select the input and click **Diagnostics** beside **Check signal** or **Connect microphone**. The report checks the input format, channels, volume and mute state when available. It also checks for disabled enhancements, effect conflicts, the current binding and the installed module. There is no recording or test tone.
+
+| Result | Next step |
+| --- | --- |
+| **Ready for setup** | End calls, then choose **Connect microphone**. The driver still has to accept registration. |
+| **Effect registered** | Review any warnings. Run **Check signal → Check** outside a call to verify the audio path. |
+| **Check settings** | Follow the displayed guidance and choose **Refresh devices**. Check mute and input volume in Windows. |
+
+A virtual microphone may lack a volume control. If **Check signal** remains available, you can still test it. A previous test result refers to that input and cannot confirm the current state of a chat app.
+
 ## MixDeck will not open
 
 - If Windows asks for .NET, use `MixDeck-Standalone.exe`. To use the smaller build, install the .NET 10 Desktop Runtime for x64.
@@ -50,6 +62,16 @@ Check **Send to mic** and **Music in mic**. **Local playback** changes only what
 ## Echo, loud music or missing voice
 
 Use headphones or turn off local output under **Local playback** to prevent the microphone from picking up your speakers. Set **Voice during playback** to 100%. Start **Music in mic** at 15–20% and raise it gradually.
+
+## Ducking sounds wrong
+
+Check the processed microphone input in your chat app. Your local headphone volume stays constant. Confirm **Send to mic**, **Auto ducking** and both mixer levels above zero. If the effect predates 1.2, see [Update the microphone module](Installation.md).
+
+For missed quiet words, lower **Voice threshold** from −38 toward −45 dBFS. If keyboard noise causes dips, raise it toward −30. If music disappears completely, reduce **Music reduction** below 100%. [Mixer guide](Usage.md)
+
+## Updates are unavailable or fail verification
+
+Use **Check for updates** in the top bar to start a manual check. If a version badge is already visible, click it to open **Updates** and choose **Download**. Launch the published EXE without elevation in a writable folder and close any other copies. If GitHub has no public stable release, try again after publication. If verification fails, keep the old player and check the [release files](https://github.com/CovERUshKA/MixDeck/releases/latest). Discard incomplete downloads. The [update guide](Installation.md) explains how to switch to manual checks.
 
 ## A hotkey does nothing
 

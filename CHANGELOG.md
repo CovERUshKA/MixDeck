@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Inspect the selected microphone’s format, input level, audio enhancements, effect registration and compatibility in **Diagnostics**. The audible signal check remains a separate action.
+- Lower music automatically while speaking. **Auto ducking** is off by default. Adjust the reduction from 1% to 100% and the trigger level from −60 to −20 dBFS. Local playback stays at its own level.
+- Keep using the 1.1 effect for playback or choose **Update module** to add ducking. The system module requires a separate administrator confirmation.
+- See a bright version badge when GitHub Releases has a newer stable build. **Automatic checks** run 15 seconds after each launch and every six hours. Turn them off in **Updates** or use **Check for updates** at any time.
+- Choose **Download** and then **Install and restart** to update the player. MixDeck verifies the download and keeps a backup. Quitting before installation discards the temporary file.
+- Added offline tests for diagnostics, update verification, staging and ducking.
+
 ## 1.1.0
 
 - Assign a global shortcut to any track. Change, remove or move shortcuts between tracks. Orange buttons flag conflicts.

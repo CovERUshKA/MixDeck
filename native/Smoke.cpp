@@ -122,6 +122,7 @@ int main() {
         p->music = p->voice = 1.f;
         p->producerTick = p->startTick = GetTickCount64();
         p->mixedTick = 0;
+        p->duckSettings = 0;
     };
     auto append = [&](int count, float sample) {
         for (int i=0; i<count; ++i) p->mono[p->written++ & (ringSize-1)] = sample;
@@ -189,6 +190,90 @@ int main() {
             CHECK(h.out[2*j] == .375f && h.out[2*j+1] == .25f);
         }
         std::puts("OK: LFX, stereo interleaved");
+    }
+    for (int rate : {8000,16000,32000,44100,48000,96000}) {
+        Host h(entry, rate);
+        reset();
+        const int frames = rate / 200;
+        const uint32_t settings = 75u | (38u << 8);
+        p->duckSettings = settings;
+        append(1680, .25f);
+        int cursor = 0;
+        auto render = [&](float amplitude, bool silent = false) {
+            for (int j = 0; j < frames; ++j) {
+                const double t = (cursor++) * 6.283185307179586 / rate;
+                h.in[j] = amplitude * static_cast<float>(std::sin(190*t) + .36*std::sin(570*t));
+            }
+            append(240, .25f);
+            CHECK(h.render(frames, silent ? BUFFER_SILENT : BUFFER_VALID) == BUFFER_VALID);
+            CHECK(p->duckGain >= 0.f && p->duckGain <= 1.f);
+            // The mic itself must not be reduced. Subtract it to recover the music gain.
+            const float mic = silent ? 0.f : h.in[frames-1];
+            CHECK(std::abs(h.out[frames-1] - mic - .25f * p->duckGain) < .0001f);
+        };
+        for (int k = 0; k < 30; ++k) render(.1f, true);
+        CHECK(p->duckGain == 1.f); // music alone must not trigger the detector
+        for (int k = 0; k < 20; ++k) render(.003f);
+        CHECK(p->duckGain == 1.f);
+        p->duckSettings = 75u | (20u << 8);
+        for (int k = 0; k < 12; ++k) render(.06f);
+        CHECK(p->duckGain == 1.f); // same voice, threshold too high
+        p->duckSettings = settings;
+        for (int k = 0; k < 4; ++k) render(.06f);
+        CHECK(p->duckGain < 1.f && p->duckGain > .25f);
+        for (int k = 0; k < 8; ++k) render(.06f);
+        CHECK(p->duckGain == .25f);
+        for (int k = 0; k < 32; ++k) render(0.f);
+        CHECK(p->duckGain == .25f); // short pauses between words
+        for (int k = 0; k < 48; ++k) render(0.f);
+        CHECK(p->duckGain > .56f && p->duckGain < .68f);
+        for (int k = 0; k < 45; ++k) render(0.f);
+        CHECK(p->duckGain == 1.f);
+        std::printf("OK: ducking threshold, attack, hold, release, dry mic at %d Hz\n",rate);
+    }
+    {
+        Host h(entry,48000,2);
+        reset();
+        const uint32_t settings = 80u | (38u << 8);
+        p->duckSettings = settings;
+        append(3*block, .25f);
+        auto stereo = [&](float right) {
+            for (int j = 0; j < block; ++j) {
+                h.in[2*j] = 0.f;
+                h.in[2*j+1] = right;
+            }
+            append(block, .25f);
+            CHECK(h.render(block, BUFFER_VALID, true) == BUFFER_VALID);
+            CHECK(std::abs(h.in[2*block-2] - .25f * p->duckGain) < .0001f);
+        };
+        for (int k = 0; k < 6; ++k) stereo(.08f);
+        CHECK(p->duckGain == .2f && std::abs(h.in[2*block-1] - .13f) < .0001f);
+        p->duckSettings = 0;
+        stereo(.08f);
+        CHECK(p->duckGain == 1.f);
+        for (uint32_t invalid : {101u | (38u<<8), 80u | (61u<<8), 0xffff1234u}) {
+            p->duckSettings = invalid;
+            for (int k = 0; k < 5; ++k) stereo(.08f);
+            CHECK(p->duckGain == 1.f);
+        }
+        p->duckSettings = settings;
+        p->voice = 0.f;
+        for (int k = 0; k < 8; ++k) stereo(.08f);
+        CHECK(p->duckGain == 1.f && h.in[2*block-1] == .25f);
+        p->voice = 1.f;
+        for (int k = 0; k < 5; ++k) stereo(.08f);
+        CHECK(p->duckGain == .2f);
+        reset();
+        p->duckSettings = settings;
+        append(3*block, .25f);
+        stereo(0.f);
+        CHECK(p->duckGain == 1.f); // a new stream must not inherit the previous hold
+        for (int k = 0; k < 5; ++k) stereo(.08f);
+        CHECK(p->duckGain == .2f);
+        p->magic = 0;
+        h.checkDry();
+        CHECK(p->duckGain == 1.f);
+        std::puts("OK: ducking stereo in-place, bypass, mute, invalid settings, generation and stop");
     }
     {
         Host h(entry);

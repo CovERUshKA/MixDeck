@@ -27,7 +27,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Test hotkeys, library migration and translations
+      - name: Test shortcuts, translations, diagnostics, bridge compatibility and player updates
         shell: pwsh
         run: dotnet run --project tests/Hotkeys/HotkeyTests.csproj -c Release
 

@@ -40,6 +40,14 @@ Klicken Sie in der Titelzeile auf das Tastatursymbol mit **Zuweisen** oder dem b
 
 Getestet mit **WO Mic Device unter Windows 11 x64**. Andere Mikrofone hängen vom Treiber und den verfügbaren Audioeffekten ab. Exklusiver Zugriff kann den Effekt umgehen. Bei Aussetzern prüfen Sie die Rauschunterdrückung im Chat. Lassen Sie die Windows-Schutzfunktionen aktiviert.
 
-**Vor einem Update oder dem Löschen der EXE** öffnen Sie die ursprünglich verwendete Datei. Klicken Sie auf **Mikrofon → ⚙ → Trennen**, bestätigen Sie die Windows-Abfrage und warten Sie, bis der Ton zurückkehrt. Das Schließen des Players allein lässt den Effekt installiert.
+**Vor dem Löschen der EXE** öffnen Sie die Datei, mit der Sie das Modul verbunden haben. Klicken Sie auf **Mikrofon → ⚙ → Trennen**, bestätigen Sie die Windows-Abfrage und warten Sie, bis der Ton zurückkehrt. Das Schließen des Players allein lässt den Effekt installiert.
+
+## Neu in Version 1.2.0
+
+- **Mikrofon → Diagnose** prüft die Einstellungen ohne Aufnahme oder Testton. Ob der Ton am Eingang ankommt, testen Sie separat mit **Signal prüfen**.
+- Klicken Sie unter **Mixer** auf **Auto-Ducking** und legen Sie die Sprachschwelle und die Absenkung in Prozent fest. Aktivieren Sie die Funktion mit dem Schalter rechts. Wenn Sie sprechen, wird die Musik für Ihre Gesprächspartner leiser. Der Kopfhörerpegel bleibt gleich.
+- Verwenden Sie noch das Modul aus Version 1.1, wählen Sie außerhalb eines Anrufs **Modul aktualisieren**. Dafür sind Administratorrechte erforderlich. Windows startet den Audiodienst kurz neu.
+- **Nach Updates suchen** oben im Fenster startet eine manuelle Suche und öffnet **Updates**. Dort können Sie **Automatische Suche** ausschalten. Standardmäßig prüft MixDeck GitHub Releases bei jedem Start und alle 6 Stunden.
+- Bei einer neuen Version erscheint oben rechts anstelle der Schaltfläche die farbig hervorgehobene Versionsnummer **vX.Y.Z**. Klicken Sie darauf und wählen Sie **Herunterladen → Installieren und neu starten**. Download und Installation starten jeweils erst auf Ihren Klick.
 
 [Wiki](../../wiki/Home.md) · [Fehlersuche](../../wiki/Troubleshooting.md) · [Alle Versionen](https://github.com/CovERUshKA/MixDeck/releases)

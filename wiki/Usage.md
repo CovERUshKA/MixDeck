@@ -25,9 +25,25 @@ MixDeck plays one track at a time. Starting another track stops the previous one
 | **Send to mic** | Sends music to apps using the processed microphone input. Switch it off to pass your voice through as usual. |
 | **Music in mic** | Sets the track volume for your listeners. At 0%, mixing stops. |
 | **Voice during playback** | Adjusts your voice level while the effect mixes in music. Pausing or stopping restores the normal microphone level. |
+| **Auto ducking** | Temporarily lowers the music sent to the microphone while you speak. |
 | **Local playback** | Selects the output device and music volume for you. MixDeck plays only the track through this output. |
 
 **For privacy, mute your microphone in the chat app.** Even at 0% voice volume, your microphone becomes audible again as soon as the effect stops mixing music.
+
+## Set up Auto ducking
+
+This switch starts off. If MixDeck reports an older effect, [update the microphone module](Installation.md) first.
+
+1. Turn on **Send to mic**. Set **Music in mic** to 20% and **Voice during playback** to 100% as a starting point. Ducking needs both levels above zero.
+2. In **Mixer**, turn on the **Auto ducking** switch. Click the **Auto ducking** label to adjust the two sliders.
+3. Play a track and speak normally in your chat app’s microphone test. The music sent to chat dips while you speak and rises smoothly after a short pause. Your headphones keep playing at the **Local playback** level.
+
+| Setting | Range | Starting point |
+| --- | --- | --- |
+| **Music reduction** | 1–100% | 70% leaves 30% of the usual music level. At 100%, music fades out completely during speech. |
+| **Voice threshold** | −60 to −20 dBFS | Start at −38 dBFS. Try −45 for a quiet voice or −30 if background sound triggers ducking. |
+
+The effect measures the microphone input before mixing in the track. It does not recognize words. Speakers, a keyboard or a fan can also cross the threshold. Headphones make it easier to isolate your voice.
 
 ## Try these setups
 

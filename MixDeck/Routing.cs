@@ -75,7 +75,7 @@ public partial class MainWindow
     }
     void CheckLabels()
     {
-        Check.Content=hasRoute?T("CheckSignal"):T("ConnectMic");
+        CheckText.Text=hasRoute?T("CheckSignal"):T("ConnectMic");
         Check.ToolTip=hasRoute?T("CheckHint"):T("ConnectHint");
     }
     void LevelsChanged(object s,RoutedPropertyChangedEventArgs<double> e)
@@ -99,6 +99,7 @@ public partial class MainWindow
         MonitorNumber.Text=Output?.Id is {Length:>0}?$"{Monitor.Value:0}%":T("Off");
         engine.MonitorGain=(float)Monitor.Value/100;
         bridge.SetLevels((float)Music.Value/100,(float)Voice.Value/100);
+        bridge.SetDucking(send && prefs.AutoDuck && Music.Value>0 && Voice.Value>0,prefs.DuckDepth,prefs.DuckThreshold);
         bridge.Enable(send && Music.Value>0);
     }
     void CheckClick(object s,RoutedEventArgs e)
@@ -116,12 +117,16 @@ public partial class MainWindow
         busy=probing=true;
         Page.IsEnabled=false;
         bridge.SetLevels(1,1);
+        bridge.SetDucking(false,0,0);
         bridge.Enable(true);
         Tick();
         string result;
+        lastTestId=Input.Id;
+        lastTestOk=false;
         try
         {
             bool detected=await MicProbe.CheckAsync(Input.Id,bridge.Push,lifetime.Token);
+            lastTestOk=detected;
             result=detected ? T("Detected",Input.Name) :
                 bridge.Active?T("WeakSignal"):
                 T("NoSignal");
@@ -152,23 +157,24 @@ public partial class MainWindow
         else actions.Add((T("Done"),true,CloseDialog));
         Dialog(T("MicSetupTitle"),text,actions.ToArray());
     }
-    async void Setup(bool attach)
+    async void Setup(bool attach,bool upgrade=false)
     {
         Guid? guid=attach?Input==null?null:MicSetup.GuidOf(Input.Id):MicSetup.Selected;
         if(guid==null || busy)return;
         CloseDialog();
         busy=true;
+        lastTestId=null;
         engine.Pause();engine.Configure(null);
         bridge.Enable(false);bridge.Dispose();
         Page.IsEnabled=false;
         try
         {
             var psi=new ProcessStartInfo(Environment.ProcessPath!){UseShellExecute=true,Verb="runas"};
-            psi.ArgumentList.Add(attach?"--link":"--unlink");
+            psi.ArgumentList.Add(upgrade?"--upgrade":attach?"--link":"--unlink");
             psi.ArgumentList.Add(guid.Value.ToString("D"));
             using var p=Process.Start(psi) ?? throw new Exception(T("SetupFailed"));
             await p.WaitForExitAsync();
-            if(p.ExitCode==0)Notify(attach?T("Connected"):T("Disconnected"));
+            if(p.ExitCode==0)Notify(upgrade?T("Upgraded"):attach?T("Connected"):T("Disconnected"));
         }
         catch(Win32Exception ex) when(ex.NativeErrorCode==1223){ Notify(T("Cancelled")); }
         catch(Exception ex){Notify(ex.Message);}
@@ -181,6 +187,8 @@ public partial class MainWindow
 
     void Dialog(string title,string text,params (string Name,bool Primary,Action Run)[] buttons)
     {
+        ++dialogId;
+        updatesVisible=false;
         DialogHeading.Text=title;DialogText.Text=text;
         KeyList.Visibility=Visibility.Collapsed;
         KeyList.Children.Clear();
@@ -195,7 +203,7 @@ public partial class MainWindow
         Keyboard.ClearFocus();
         Overlay.Visibility=Visibility.Visible;
     }
-    void CloseDialog(){Overlay.Visibility=Visibility.Collapsed;FinishEdit();}
+    void CloseDialog(){++dialogId;updatesVisible=false;Overlay.Visibility=Visibility.Collapsed;FinishEdit();}
     void Dismiss(object s,RoutedEventArgs e)=>CloseDialog();
     void Shortcuts(object s,RoutedEventArgs e)
     {
@@ -228,8 +236,9 @@ public partial class MainWindow
         if(editingSong!=null){CaptureShortcut(e);return;}
         if(Overlay.Visibility==Visibility.Visible)
         {
-            if(e.Key==Key.Escape)CloseDialog();
-            e.Handled=true;return;
+            if(e.Key==Key.Escape){CloseDialog();e.Handled=true;}
+            else if(!Overlay.IsKeyboardFocusWithin)e.Handled=true;
+            return;
         }
         if(MicDevice.IsDropDownOpen||MonitorDevice.IsDropDownOpen||LanguageChoice.IsDropDownOpen)return;
         if(e.Key==Key.Escape && Wave.IsMouseCaptured)return;

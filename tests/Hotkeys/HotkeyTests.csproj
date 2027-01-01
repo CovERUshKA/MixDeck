@@ -5,9 +5,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <Product>MixDeck</Product>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);MIXDECK_DIAGNOSTIC_TESTS</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../MixDeck/Hotkey.cs;../../MixDeck/DefaultBindings.cs;../../MixDeck/Library.cs;../../MixDeck/L.cs"/>
+    <Compile Include="../../MixDeck/UpdateFeed.cs;../../MixDeck/UpdateInstaller.cs;../../MixDeck/MicBridge.cs;../../MixDeck/MicDiagnostics.cs"/>
     <EmbeddedResource Include="../../MixDeck/Languages/*.json" LogicalName="lang.%(Filename).json" WithCulture="false"/>
   </ItemGroup>
 </Project>

@@ -9,7 +9,31 @@ namespace MixDeck;
 // values sent back by the audio effect. No voice samples cross this boundary.
 internal sealed unsafe class MicBridge : IDisposable
 {
-    internal const int Length = 64 + 16384 * 4;
+    internal const int LegacyLength = 64 + 16384 * 4;
+    internal const int Length = LegacyLength + 8;
+    bool v2;
+    internal bool SupportsDucking { get { lock(sync) return v2; } }
+    internal float DuckGain
+    {
+        get
+        {
+            lock(sync)
+            {
+                if (!v2 || !Active || !Mixing) return 1f;
+                var gain=Volatile.Read(ref *(float*)(p+LegacyLength+4));
+                return gain is >=0 and <=1 ? gain : 1f;
+            }
+        }
+    }
+    internal void SetDucking(bool on,int reduction,int threshold)
+    {
+        lock(sync)
+        {
+            if(!v2)return;
+            int packed=on ? Math.Clamp(reduction,0,100) | ((-Math.Clamp(threshold,-60,-20))<<8) : 0;
+            Volatile.Write(ref *(int*)(p+LegacyLength),packed);
+        }
+    }
     private const int Mask = 16383;
     private readonly object sync = new();
     private MemoryMappedFile? file;
@@ -44,14 +68,16 @@ internal sealed unsafe class MicBridge : IDisposable
                 var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
                 try
                 {
-                    if(stream.Length != Length) throw new InvalidDataException(T("Reinstall"));
+                    if(stream.Length is not (Length or LegacyLength)) throw new InvalidDataException(T("Reinstall"));
                     file = MemoryMappedFile.CreateFromFile(stream,null,0,MemoryMappedFileAccess.ReadWrite,HandleInheritability.None,false);
                 }
                 catch { stream.Dispose(); throw; }
-                view = file.CreateViewAccessor(0,Length,MemoryMappedFileAccess.ReadWrite);
+                view = file.CreateViewAccessor(0,stream.Length,MemoryMappedFileAccess.ReadWrite);
                 byte* a = null;
                 view.SafeMemoryMappedViewHandle.AcquirePointer(ref a);
                 p = a;
+                v2=view.Capacity==Length;
+                SetDucking(false,0,0);
                 Flush();
                 SetLevels(music,voice);
             }
@@ -106,7 +132,7 @@ internal sealed unsafe class MicBridge : IDisposable
             Volatile.Write(ref *(long*)(p+8),index=0);
             Volatile.Write(ref *(long*)(p+16),0);
             Volatile.Write(ref *(long*)(p+56),0);
-            new Span<byte>(p+64,Length-64).Clear();
+            new Span<byte>(p+64,LegacyLength-64).Clear();
         }
     }
     public void Dispose()
@@ -114,6 +140,8 @@ internal sealed unsafe class MicBridge : IDisposable
         lock(sync)
         {
             Flush();
+            SetDucking(false,0,0);
+            v2=false;
             if(p != null) view!.SafeMemoryMappedViewHandle.ReleasePointer();
             p=null;
             view?.Dispose(); view=null;

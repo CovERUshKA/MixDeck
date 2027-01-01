@@ -36,7 +36,7 @@ If the build reports a missing `MixDeckMic.dll` resource, run the root `Build.cm
 3. Build the solution. Its project dependencies put the native module before the WPF app.
 4. Run the root `Build.cmd` to publish a single EXE. If the IDE cannot find `Microsoft.NET.Sdk`, check that the .NET 10 SDK and WPF components are installed. With only C++ Build Tools and a separate .NET SDK, use `Build.cmd`.
 
-**Building the app leaves the system audio configuration unchanged.** Before replacing an installed effect, [disconnect it using the same build that installed it](Installation.md). Save that EXE outside `publish`, which the build overwrites.
+**Building the app leaves the system audio configuration unchanged.** Save the EXE that installed a custom effect outside `publish`, which the build overwrites. Player updates keep the effect connected. If a custom DLL cannot be verified during a module upgrade, [disconnect it using the original EXE](Installation.md).
 
 ## Publish a self-contained EXE
 
@@ -48,9 +48,9 @@ dotnet publish MixDeck/MixDeck.csproj -c Release -r win-x64 --self-contained tru
 
 This creates `packages\standalone\MixDeck.exe`. The release filename for this build is `MixDeck-Standalone.exe`. Keep the existing DLL between publications so both builds contain the same copy of the audio module.
 
-## Test hotkeys and translations
+## Test player features offline
 
-Run the shortcut, migration and translation tests from the repository root.
+Run the test project on Windows x64 from the repository root. It tests hotkeys, library migration, translations, diagnostics and the updater. Update tests use local HTTP fixtures and a test executable. No live release is downloaded.
 
 ```powershell
 dotnet run --project tests/Hotkeys/HotkeyTests.csproj -c Release
@@ -68,7 +68,7 @@ Run this from the root of a clean working copy.
 
 The script rebuilds the DLL and runs `Smoke.exe`. The test host loads the DLL directly from the build folder without registering it or accessing the microphone. Make sure that folder contains no existing `MixDeckMic.dat`. The test creates its own temporary buffer.
 
-Look for `OK` and exit code 0. The suite covers mono and stereo, silence handling, mixing, peak limiting, repeated ring buffer wraparound, clock drift and sample rates from 8 to 96 kHz. Device compatibility still requires a hardware test.
+Look for `OK` and exit code 0. The suite covers mono and stereo, silence handling, mixing, peak limiting, repeated ring buffer wraparound, clock drift and sample rates from 8 to 96 kHz. Ducking tests cover the trigger threshold, attack, hold, release, stereo processing, mute, bypass and reset. Device compatibility still requires a hardware test.
 
 For an end-to-end check, connect the effect, run **Check signal** outside a call and play a short local file with local monitoring disabled. Verify the result on the same input in a voice app.
 
@@ -79,6 +79,18 @@ For an end-to-end check, connect the effect, run **Check signal** outside a call
 3. `native/MixDeckMic.cpp` implements the APO COM class based on MinimalAPO. `APOProcess` handles the block size, channel count and `BUFFER_SILENT` flag. Music can play even when the input is silent.
 4. `native/Mixer.h` matches the microphone sample rate, mixes the signals and limits peaks. If music data stops arriving, the effect passes the voice through normally. Status and peak levels return to the interface.
 
+### Ducking and bridge compatibility
+
+Version 1.2 keeps the 64-byte header and music samples at the same offsets. It appends `duckSettings` at byte 65,600 and `duckGain` at 65,604. The player recognizes both the original 65,600-byte mapping and the 65,608-byte mapping. The old module continues mixing without ducking.
+
+The effect reads the input before mixing. Two consecutive 5 ms windows over the energy threshold trigger a 24 ms fade to the reduced music level. A 200 ms hold bridges pauses between words, followed by a 400 ms return to normal volume. Detection bypasses muted voice. Voice samples remain in the audio effect.
+
+### Release requirements
+
+Publish both EXEs from one native build as `MixDeck.exe` and `MixDeck-Standalone.exe` with `SHA256SUMS.txt`. Use a stable version tag such as `v1.2.0` matching the file version. The updater checks the [GitHub latest release endpoint](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) for `CovERUshKA/MixDeck` and selects the corresponding build type. It verifies GitHub's SHA-256 asset digest or uses the release checksum file when the digest is absent. This checks file integrity. The EXEs remain unsigned.
+
+Only published, non-elevated player builds can install updates. A check only advertises a newer version. Download and installation require separate user actions. Disable **Automatic checks** in **Updates** to avoid scheduled checks on a custom build. Microphone module upgrades use their own confirmation and privilege check.
+
 ## Code map
 
 | Files | Responsibilities |
@@ -87,6 +99,8 @@ For an end-to-end check, connect the effect, run **Check signal** outside a call
 | `MixDeck/Languages/en.json` | English interface strings for the default language |
 | `MixDeck/Library.cs`, `DefaultBindings.cs`, `Hotkey.cs`, `HotkeyControls.cs` | Settings, migration of existing shortcuts, conflict detection and hotkey registration |
 | `MixDeck/TrackAnalysis.cs`, `WaveDisplay.cs` | Track duration and waveform rendering |
+| `MixDeck/MicDiagnostics.cs`, `MicrophoneControls.cs` | Read-only compatibility checks and ducking controls |
+| `MixDeck/UpdateFeed.cs`, `UpdateControls.cs`, `UpdateInstaller.cs` | Release checks, preferences, file verification and replacement |
 | `MixDeck/MicProbe.cs` | Detection of test tones in the processed input |
 | `MixDeck/MicSetup.cs`, `App.xaml.cs`, `native/Registration.h` | Setup, embedded DLL verification, effect registration and removal |
 

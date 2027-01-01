@@ -9,12 +9,16 @@ Play an audio file through the microphone you already use in a game or voice cha
 ## Your first track
 
 1. [Choose a build](Installation.md) from the [latest release](https://github.com/CovERUshKA/MixDeck/releases/latest). MixDeck starts in English by default. Choose **English** at the top of the window to change it.
-2. Before joining a call, select your microphone and choose **Connect microphone**. Confirm the system audio effect installation. Windows will briefly interrupt audio.
+2. Before joining a call, select your microphone and open **Diagnostics** to review compatibility without sending a tone. If the device is ready, choose **Connect microphone**. Confirm the system audio effect installation. Windows will briefly interrupt audio.
 3. Run **Check signal**. Once MixDeck detects the test tones, select the same microphone in your chat app.
 4. Drag a file into the library, turn on **Send to mic** and click ▶ beside the track.
 5. Click the keyboard button on the track row to [assign a hotkey](Hotkeys.md). Use **Ctrl+Alt+0** to stop playback from a game.
 
-**Tested setup** — Windows 11 x64 with WO Mic Device. In an end-to-end test, MixDeck played a 44.1 kHz WAV file and detected the signal on the 48 kHz microphone input. Other devices depend on their drivers and capture modes. A chat app can still filter the audio after it reaches the input.
+**Talking over music?** Enable [Auto ducking](Usage.md) to reduce the music your listeners hear while you speak. Your headphones stay at their own level.
+
+**Coming from 1.1?** The [player and microphone effect update separately](Installation.md). MixDeck automatically checks for stable releases by default. If a version badge appears in the upper right, click it and choose **Download → Install and restart** when ready. To enable ducking on an older module, choose **Diagnostics → Update module** outside a call.
+
+**Hardware coverage.** Version 1.1 passed an end-to-end test on Windows 11 x64 with WO Mic Device. The player sent a 44.1 kHz WAV file to the 48 kHz microphone input. Version 1.2 has passed automated tests and still needs verification on a live microphone. Drivers and voice chat filters can affect the result.
 
 ## Guides
 

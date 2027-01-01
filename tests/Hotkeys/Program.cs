@@ -74,3 +74,6 @@ foreach(var item in L.Languages)
 }
 check(L.Use("unknown").Code=="en" && L.T("Save")=="Save","fallback");
 Console.WriteLine($"PASS: {L.Languages.Length} languages, {en.Count} messages each, formatting, persistence and fallback");
+DiagnosticTests.Run();
+UpgradeTests.Run();
+await UpdateFeedTests.RunAsync();

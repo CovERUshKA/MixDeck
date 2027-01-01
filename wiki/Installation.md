@@ -11,7 +11,7 @@ Open the [latest MixDeck release](https://github.com/CovERUshKA/MixDeck/releases
 
 The **Source code** archives are for [building the app](Development.md). Both EXEs include MixDeckMic. You do not need a separate DLL, virtual cable or third-party equalizer.
 
-> **Keep the EXE you use to connect the microphone.** You will need it to disconnect the effect before updating or removing MixDeck. The app compares the installed DLL with its embedded copy during removal.
+Save the EXE in a folder where your account can create and replace files. Keep a copy of the build used to connect your microphone, especially if you compile MixDeck yourself. It can help you remove an older effect that a later build cannot verify.
 
 ### Verify your download
 
@@ -29,7 +29,7 @@ First, confirm that Windows picks up your voice. If you use WO Mic, connect your
 
 1. Launch the EXE normally. The player runs without administrator privileges. It starts in English by default. To switch languages, open the **English** menu beside the globe.
 2. In the microphone panel, select the input you use in chat. For WO Mic, look for **Microphone (WO Mic Device)**.
-3. Click **Connect microphone**, verify the device name in the dialog and choose **Connect**.
+3. Open **Diagnostics** to review audio settings without recording or sending sound. If the input is ready, click **Connect microphone**, verify the device name in the dialog and choose **Connect**.
 4. Windows requests administrator permission to register the effect. The module is unsigned. Approve the request only if you have verified the build and trust its source. If your PC blocks it, contact your administrator.
 5. Wait for audio to return. If MixDeck asks you to restart Windows, save your work and restart the computer.
 
@@ -47,18 +47,39 @@ MixDeck checks the processed Windows input. A chat app may then apply noise supp
 
 Click the gear in the microphone panel, choose **Disconnect** and approve the Windows prompt. Select the new input and repeat the connection steps. If you plugged in the device after opening MixDeck, use the gear menu and choose **Refresh devices**.
 
-## Update MixDeck
+## Update the player
 
-1. Close voice chat apps. To back up settings and hotkeys, keep a copy of `%LOCALAPPDATA%\MixDeck\library.json`. Your audio files are stored separately.
-2. In the previous version, choose **Microphone → ⚙ → Disconnect** and approve the Windows prompt. Wait for audio to return.
-3. Close the old version. Run the new EXE, connect the microphone and check the signal again. Leave your settings file and original tracks in place to keep your library.
+**The microphone stays connected during a player update.** To move from 1.1 to 1.2, close the old app and open the new EXE. Leave the audio files and `%LOCALAPPDATA%\MixDeck\library.json` in place to keep the library and shortcuts.
+
+Run the published EXE normally in a writable folder. In the top bar, click **Check for updates** to check GitHub Releases right away and open the **Updates** dialog.
+
+**Automatic checks** are on by default. MixDeck looks for a newer public stable release 15 seconds after each launch and every six hours while running. Turn off this switch to stop scheduled checks. Manual checks remain available. Checking for a version never downloads or installs a player EXE.
+
+1. When a new build is available, the button in the upper-right corner turns into a bright badge showing the version, such as **v1.2.1**. Click the badge to open **Updates**.
+2. Select **Download**. MixDeck downloads the same build type you are using and verifies the SHA-256 digest, x64 format, product name and version.
+3. Choose **Install and restart** when you can interrupt playback. MixDeck keeps a copy of the previous EXE alongside the player with a name ending in `.backup.exe`.
+
+If you exit MixDeck before choosing **Install and restart**, the temporary file is discarded and the current player stays in place. You can download the update again later.
+
+If an update fails, close other copies, check the folder permissions and try again. You can also download the correct EXE from [GitHub Releases](https://github.com/CovERUshKA/MixDeck/releases/latest). Keep Windows security protections enabled.
+
+## Update the microphone module for ducking
+
+The 1.1 effect still supports playback. The player updater leaves installed system files alone. To use [Auto ducking](Usage.md) with an older effect, upgrade it separately.
+
+1. End calls and close apps using the microphone.
+2. Select the connected input and open **Diagnostics** or **Auto ducking**. Choose **Update module** and confirm the prompt.
+3. Windows asks for administrator permission and briefly interrupts audio. MixDeck checks the existing module before replacing it.
+4. Once audio returns, run **Check signal → Check** before a call. Enable **Auto ducking** in the mixer.
+
+If the older DLL cannot be verified, open the EXE that installed it, choose **Microphone → ⚙ → Disconnect**, then connect the input from the new EXE. This fallback applies only to replacing the effect.
 
 ## Remove MixDeck
 
 To stop sending tracks temporarily, turn off **Send to mic** or close the player. The audio effect stays registered.
 
-To remove the effect, launch the same EXE you used to connect it. Choose **Microphone → ⚙ → Disconnect** and approve the Windows prompt. Wait for audio to return and for **Connect microphone** to reappear. Then close the app and delete the EXE. You can also delete `%LOCALAPPDATA%\MixDeck\library.json` if you no longer want your library and settings. This leaves your original audio files intact.
+To remove the effect, choose **Microphone → ⚙ → Disconnect** and approve the Windows prompt. Wait for audio to return and for **Connect microphone** to reappear. Then close the app and delete the EXE and any unwanted `.backup.exe` copies. You can also delete `%LOCALAPPDATA%\MixDeck\library.json` if you no longer want your library and settings. This leaves your original audio files intact.
 
-If you lost the EXE, retrieve the same file from the original release. For a custom build, use your saved copy of that build. Deleting the EXE alone leaves the system effect connected.
+If the player cannot verify the installed DLL, try the EXE that connected it. If you lost it, retrieve the same file from the original release. For a custom build, use your saved copy of that build. Deleting the EXE alone leaves the system effect connected.
 
 [Home](Home.md) · [Player and mixer](Usage.md) · [Troubleshooting](Troubleshooting.md)

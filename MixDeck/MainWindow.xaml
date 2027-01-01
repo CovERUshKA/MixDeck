@@ -23,6 +23,14 @@
                     <TextBlock Foreground="#CDD4DF" Text="{DynamicResource loc.Hotkeys}" Margin="8,0,0,1"/>
                 </StackPanel>
             </Button>
+            <Button x:Name="UpdatesButton" Background="Transparent" Click="UpdatesClick" ToolTip="{DynamicResource loc.CheckUpdates}" Padding="10,0" Height="33" Margin="2,0,4,0">
+                <Viewbox StretchDirection="DownOnly" MaxWidth="182">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Name="UpdateIcon" Style="{StaticResource IconText}" Text="&#xE895;" Foreground="{StaticResource Sub}" FontSize="16"/>
+                        <TextBlock Name="UpdateCaption" Foreground="#CDD4DF" Text="{DynamicResource loc.CheckUpdates}" Margin="8,0,0,1"/>
+                    </StackPanel>
+                </Viewbox>
+            </Button>
             <Border Width="1" Height="20" Background="{StaticResource Edge}" Margin="6,0,9,0"/>
             <Button Style="{StaticResource Icon}" FontSize="12" Content="&#xE921;" Click="Minimize" ToolTip="{DynamicResource loc.Minimize}"/>
             <Button Style="{StaticResource Icon}" FontSize="12" Name="MaxBtn" Content="&#xE922;" Click="Maximize" ToolTip="{DynamicResource loc.Resize}"/>
@@ -144,12 +152,20 @@
                     <TextBlock Name="RouteState" FontSize="13" Foreground="#CDD4E1" VerticalAlignment="Center" Text="{DynamicResource loc.Connecting}"/>
                 </StackPanel>
                 <local:LevelMeter x:Name="OutputPeak" Height="6" Grid.Row="3"/>
-                <Button Grid.Row="4" Name="Check" Height="34" VerticalAlignment="Bottom" Click="CheckClick" Content="{DynamicResource loc.CheckSignal}"/>
+                <Grid Grid.Row="4" VerticalAlignment="Bottom">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.16*"/><ColumnDefinition Width="7"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Button Name="Check" Padding="6,0" Height="34" Click="CheckClick">
+                        <Viewbox StretchDirection="DownOnly"><TextBlock x:Name="CheckText" Text="{DynamicResource loc.CheckSignal}"/></Viewbox>
+                    </Button>
+                    <Button Grid.Column="2" Padding="7,0" Height="34" Click="DiagnosticsClick" ToolTip="{DynamicResource loc.DiagInfo}" Foreground="{StaticResource Mint}" Background="#203A35">
+                        <Viewbox StretchDirection="DownOnly"><TextBlock Text="{DynamicResource loc.Diagnostics}"/></Viewbox>
+                    </Button>
+                </Grid>
             </Grid>
         </Border>
         <Border Grid.Column="2" Grid.Row="2" Style="{StaticResource Panel}" Padding="20,17,20,19">
             <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="13"/><RowDefinition Height="1.5*"/></Grid.RowDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="*" MinHeight="46"/><RowDefinition Height="*" MinHeight="46"/><RowDefinition Height="39"/><RowDefinition Height="1.62*" MinHeight="98"/></Grid.RowDefinitions>
                 <DockPanel>
                     <CheckBox DockPanel.Dock="Right" Name="Send" Style="{StaticResource Switch}" ToolTip="{DynamicResource loc.SendHint}" AutomationProperties.Name="{DynamicResource loc.SendHint}" Click="ApplyLevels"/>
                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource Small}" Margin="0,0,9,0" Text="{DynamicResource loc.Send}"/>
@@ -171,7 +187,17 @@
                     </DockPanel>
                     <Slider x:Name="Voice" Margin="0,5,0,0" Foreground="{StaticResource Violet}" ValueChanged="LevelsChanged" AutomationProperties.Name="{DynamicResource loc.Voice}"/>
                 </StackPanel>
-                <Border Grid.Row="3" Height="1" VerticalAlignment="Center" Background="{StaticResource Edge}"/>
+                <DockPanel Grid.Row="3" LastChildFill="True" ToolTip="{DynamicResource loc.DuckInfo}">
+                    <CheckBox DockPanel.Dock="Right" Name="DuckSwitch" Style="{StaticResource Switch}" AutomationProperties.Name="{DynamicResource loc.Duck}" Click="DuckToggle"/>
+                    <TextBlock DockPanel.Dock="Right" Name="DuckMeter" Foreground="{StaticResource Mint}" FontSize="12" VerticalAlignment="Center" Margin="4,0,9,0"/>
+                    <Button Background="Transparent" Height="32" Padding="0" HorizontalAlignment="Left" Click="DuckClick" Foreground="#E8E7FB">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Foreground="{StaticResource Violet}" Text="&#xE9D9;" Margin="1,0,10,0" FontSize="16"/>
+                            <TextBlock Text="{DynamicResource loc.Duck}" VerticalAlignment="Center"/>
+                            <TextBlock Style="{StaticResource IconText}" FontSize="11" Foreground="{StaticResource Sub}" Text="&#xE76C;" Margin="8,1,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </DockPanel>
                 <StackPanel Grid.Row="4" VerticalAlignment="Center">
                     <DockPanel Margin="0,0,0,9">
                         <TextBlock Style="{StaticResource IconText}" Foreground="#94BCFF" Text="&#xE7F6;" Margin="0,0,10,0"/>
@@ -189,7 +215,8 @@
     </Border>
     <Grid x:Name="Overlay" Grid.RowSpan="2" Background="#AA080B11" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True">
         <Border Style="{StaticResource Panel}" Padding="26" Width="490" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#1E232D" BorderBrush="#404757">
-            <StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="534">
+              <StackPanel>
                 <DockPanel Margin="0,0,0,15">
                     <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE711;" Click="Dismiss"/>
                     <TextBlock x:Name="DialogHeading" Style="{StaticResource Title}" FontSize="21"/>
@@ -208,7 +235,8 @@
                 </StackPanel>
                 <StackPanel Name="KeyList" Margin="0,13,0,0" Visibility="Collapsed"/>
                 <WrapPanel Name="DialogButtons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0"/>
-            </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
         </Border>
     </Grid>
  </Grid>

@@ -62,6 +62,90 @@ static float limit(float x) noexcept {
     return d <= 0.f ? x : std::copysign(.9f + d / (1.f + 10.f * d), x);
 }
 
+// Level detector for the original mic, before the voice fader and the mix.
+// Keep the envelope in frames so it is independent of the host's block size.
+class Ducker {
+    float energyThreshold[41]{};
+    uint32_t window = 0, attack = 0, hold = 0, release = 0;
+    uint32_t elapsed = 0, held = 0, remaining = 0;
+    float energy = 0, threshold = 0, reduced = 1.f;
+    float gain = 1.f, target = 1.f, step = 0;
+    bool above = false;
+
+    void ramp(float to, uint32_t frames) noexcept {
+        if (target == to) return;
+        target = to;
+        remaining = frames;
+        step = (target - gain) / frames;
+    }
+
+    void clearDetector() noexcept {
+        above = false;
+        elapsed = held = 0;
+        energy = 0.f;
+    }
+
+public:
+    void reset() noexcept {
+        clearDetector();
+        remaining = 0;
+        gain = target = 1.f;
+    }
+#pragma AVRT_CODE_END
+    void setRate(uint32_t rate) noexcept {
+        reset();
+        window = (rate + 100) / 200; // 5 ms
+        attack = 24 * rate / 1000;
+        hold = rate / 5;
+        release = 2 * rate / 5;
+        // Compare accumulated squares directly. No log or pow in APOProcess.
+        for (int db = 20; db <= 60; ++db)
+            energyThreshold[db - 20] = window * std::pow(10.f, -.1f * db);
+    }
+#pragma AVRT_CODE_BEGIN
+    void configure(uint32_t settings) noexcept {
+        const auto depth = settings & 255u;
+        const auto db = settings >> 8;
+        if (depth == 0 || depth > 100 || db < 20 || db > 60) {
+            clearDetector();
+            reduced = 1.f;
+            ramp(1.f, window * 2); // short click-free bypass
+            return;
+        }
+        threshold = energyThreshold[db - 20];
+        reduced = (100 - depth) / 100.f;
+        if (held) ramp(reduced, attack);
+    }
+
+    float next(const float* mic, UINT32 channels) noexcept {
+        if (reduced != 1.f) {
+            // Read all dry channels before an in-place operation overwrites them.
+            float level = 0.f;
+            if (mic) {
+                for (UINT32 c = 0; c < channels; ++c)
+                    if (std::isfinite(mic[c])) level = std::max(level, std::abs(mic[c]));
+                level = std::min(level, 1.f);
+            }
+            energy += level * level;
+            if (++elapsed == window) {
+                // Require two windows to start, then allow 4 dB of hysteresis.
+                const bool loud = energy >= threshold * (held ? .4f : 1.f);
+                if (loud && (above || held)) {
+                    held = hold;
+                    ramp(reduced, attack);
+                }
+                above = loud;
+                elapsed = 0;
+                energy = 0.f;
+            }
+            if (held && !--held) ramp(1.f, release);
+        }
+        if (remaining) gain = --remaining ? std::clamp(gain + step, 0.f, 1.f) : target;
+        return gain;
+    }
+    float current() const noexcept { return gain; }
+};
+
 class Mixer {
     static constexpr int taps = 32, phases = 128;
     static constexpr unsigned mask = ringSize - 1;
@@ -73,12 +157,14 @@ class Mixer {
     double pos = 0, fill = 0;
     float voice = 1.f, music = 0.f;
     bool running = false;
+    Ducker ducker;
 
 
 #pragma AVRT_CODE_END
     void setRate(float sampleRate) noexcept {
         if (!(sampleRate >= 8000.f && sampleRate <= 384000.f)) return;
         rate = static_cast<uint32_t>(sampleRate + .5f);
+        ducker.setRate(rate);
         // Windowed-sinc lookup for conversion to other microphone rates.
         const double cut = std::min(1.0, static_cast<double>(rate) / sourceRate);
         const double pi = std::numbers::pi;
@@ -149,6 +235,7 @@ class Mixer {
             fill = target;
             music = song;
             voice = 1.f;
+            ducker.reset();
         }
         // Ignore packet jitter, then slowly compensate for differing device clocks.
         fill += (ahead - fill) * std::min(1.0, .6 * count / rate);
@@ -163,12 +250,18 @@ public:
         if (n <= 0 || !outs) return false;
         Block b;
         const bool active = prepare(b, n);
-        if (!active) running = false;
+        if (!active) {
+            running = false;
+            ducker.reset();
+        } else {
+            ducker.configure(b.mic > 0 && b.song > 0 ? read(link->duckSettings) : 0u);
+        }
         const float slew = 1.f / (.002f * rate);
         float peak = 0;
         bool mixed = false;
         for (int i = 0; i < n; ++i) {
             const bool valid = active && pos < b.end;
+            size_t index = static_cast<size_t>(i) * channels;
             float s = 0;
             if (valid) {
                 s = sample(b.end);
@@ -176,10 +269,9 @@ public:
                 pos += b.step;
                 music += std::clamp(b.song - music, -slew, slew);
                 voice += std::clamp(b.mic - voice, -slew, slew);
-                s *= music;
+                s *= music * ducker.next(ins ? ins + index : nullptr, channels);
                 mixed |= music > 0;
             }
-            size_t index = static_cast<size_t>(i) * channels;
             for (UINT32 c = 0; c < channels; ++c, ++index) {
                 float dry = ins ? ins[index] : 0.f;
                 float y = valid && (s != 0 || voice != 1.f) ? limit(dry * voice + s) : dry;
@@ -191,6 +283,7 @@ public:
             const auto tick = GetTickCount64();
             write(link->rate, rate);
             write(link->peak, std::min(1.f, peak));
+            write(link->duckGain, ducker.current());
             if (mixed) write(link->mixedTick, tick);
             write(link->consumerTick, tick);
         }

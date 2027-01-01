@@ -30,8 +30,16 @@ Cliquez sur l’icône du clavier à côté de la durée, appuyez sur une touche
 - La capture brute et le mode exclusif peuvent contourner l’effet. Si la musique se coupe, vérifiez la suppression du bruit et le contrôle automatique du gain du chat vocal.
 - Votre voix retrouve son volume habituel dès que vous suspendez ou arrêtez la lecture. Pour couper le micro, utilisez la commande du chat vocal.
 
-## Avant de mettre à jour ou de supprimer MixDeck
+## Avant de supprimer MixDeck
 
-Conservez le fichier EXE qui a servi à connecter le module. Ouvrez ce même fichier, choisissez **Micro → ⚙ → Déconnecter** et confirmez la demande de Windows. Attendez le retour du son avant de fermer MixDeck et de remplacer ou supprimer le fichier EXE. Si vous supprimez uniquement le fichier, l’effet reste enregistré dans Windows.
+Conservez le fichier EXE qui a servi à connecter le module. Ouvrez ce même fichier, choisissez **Micro → ⚙ → Déconnecter** et confirmez la demande de Windows. Attendez le retour du son avant de fermer MixDeck et de supprimer le fichier EXE. Si vous supprimez uniquement le fichier, l’effet reste enregistré dans Windows.
+
+## Nouveautés de la version 1.2.0
+
+- **Micro → Diagnostic** vérifie les réglages sans enregistrer de son ni envoyer de signal de test. Pour confirmer que le son parvient à l’entrée, cliquez séparément sur **Tester le signal**.
+- Dans **Mixage**, cliquez sur **Atténuation auto** pour régler le seuil de détection de la voix et le pourcentage de réduction. Activez la fonction avec l’interrupteur à droite. Quand vous parlez, le volume de la musique baisse pour vos interlocuteurs et reste inchangé dans votre casque.
+- Si vous utilisez encore le module de la version 1.1, cliquez sur **Mettre à jour le module** en dehors d’un appel. Cette opération requiert les droits d’administrateur et redémarre le service audio de Windows.
+- En haut de la fenêtre, cliquez sur **Vérifier les mises à jour** pour lancer une recherche manuelle et ouvrir **Mises à jour**. Vous pouvez y désactiver les **Vérifications automatiques**. Par défaut, MixDeck consulte GitHub Releases à chaque démarrage et toutes les 6 heures.
+- Lorsqu’une nouvelle version est disponible, un bouton coloré portant le numéro **vX.Y.Z** remplace celui de la recherche en haut à droite. Cliquez dessus, puis choisissez **Télécharger → Installer et redémarrer**. Le téléchargement et l’installation démarrent uniquement à votre demande.
 
 Consultez le [Wiki](../../wiki/Home.md) pour connaître les formats pris en charge, régler le mixage et résoudre les problèmes courants.

@@ -3,6 +3,7 @@ using Microsoft.Win32;
 using System.IO;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Security.Cryptography;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
@@ -12,15 +13,16 @@ internal static class MicSetup
 {
     internal const string ClassId = "{4499E87F-C614-4F0C-B551-211641044D54}";
     private const string Capture = @"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Capture\";
-    private const string Fx = "{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},";
+    internal const string Fx = "{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},";
+    internal static readonly int[] EffectSlots = [1,2,5,6,7,13,14,15];
     private const string Association = Fx + "0", Legacy = Fx + "1", Stream = Fx + "5";
-    private const string Disable = "{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5";
+    internal const string Disable = "{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5";
     private const string AnyPin = "{00000000-0000-0000-0000-000000000000}";
     private const string Record = @"SOFTWARE\MixDeck\CaptureEffect";
     internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"MixDeckMic");
     internal static readonly string Data = Path.Combine(Root,"MixDeckMic.dat");
     private static readonly string Dll = Path.Combine(Root,"MixDeckMic.dll");
-    private static string FxPath(Guid id) => Capture+id.ToString("B")+@"\FxProperties";
+    internal static string FxPath(Guid id) => Capture+id.ToString("B")+@"\FxProperties";
     internal static Guid GuidOf(string id) => Guid.Parse(id.Split('.').Last());
     internal static Guid? Selected
     {
@@ -30,7 +32,7 @@ internal static class MicSetup
             return Guid.TryParse(k?.GetValue("Device") as string,out Guid guid) ? guid : null;
         }
     }
-    private static bool Ours(object? value) => string.Equals(value as string,ClassId,StringComparison.OrdinalIgnoreCase);
+    internal static bool Ours(object? value) => string.Equals(value as string,ClassId,StringComparison.OrdinalIgnoreCase);
     internal static bool Configured(Guid id)
     {
         if(id!=Selected || !File.Exists(Dll) || !File.Exists(Data)) return false;
@@ -98,16 +100,37 @@ internal static class MicSetup
     }
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
     private delegate int Registration();
-    private static void VerifyModule()
+    // The distributed 1.0/1.1 APO predates the protected installation record.
+    private const string LegacyDigest="B08252C1C94453E9D489729BFBFEBEC15CF7109666D178F2FF2924200179DE9A";
+    private static string Digest(byte[] bytes)=>Convert.ToHexString(SHA256.HashData(bytes));
+    internal static bool CurrentModule()
     {
         CheckPath(Root); CheckPath(Dll);
-        // Load only the embedded module from the protected installation directory.
-        if(!File.ReadAllBytes(Dll).AsSpan().SequenceEqual(Payload()))
-            throw new InvalidDataException(T("ModuleVersion"));
+        return File.Exists(Dll) && File.ReadAllBytes(Dll).AsSpan().SequenceEqual(Payload());
+    }
+    internal static bool RecordedModule()
+    {
+        CheckPath(Root);CheckPath(Dll);
+        using var record=Registry.LocalMachine.OpenSubKey(Record);
+        return record?.GetValue("ModuleSHA256") is string expected && File.Exists(Dll)
+            && expected==Digest(File.ReadAllBytes(Dll));
+    }
+    private static void VerifyModule(bool allowInstalled=false)
+    {
+        CheckPath(Root); CheckPath(Dll);
+        var image=File.ReadAllBytes(Dll);
+        if(image.AsSpan().SequenceEqual(Payload()))return;
+        if(allowInstalled)
+        {
+            using var record=Registry.LocalMachine.OpenSubKey(Record);
+            var digest=Digest(image);
+            if(digest==LegacyDigest || record?.GetValue("ModuleSHA256") as string==digest)return;
+        }
+        throw new InvalidDataException(T("ModuleVersion"));
     }
     private static void Register(bool install)
     {
-        VerifyModule();
+        VerifyModule(!install);
         IntPtr module = NativeLibrary.Load(Dll);
         try
         {
@@ -118,6 +141,39 @@ internal static class MicSetup
         finally { NativeLibrary.Free(module); }
     }
 
+    internal static void VerifyUpgrade(Guid id)
+    {
+        if(!IsAdmin)throw new UnauthorizedAccessException(T("Admin"));
+        if(!Configured(id))throw new InvalidOperationException(T("MicChanged"));
+        VerifyModule(true);
+        CheckPath(Data);
+        if(new FileInfo(Data).Length!=MicBridge.LegacyLength)
+            throw new InvalidDataException(T("ModuleVersion"));
+    }
+    // The COM class, registration and endpoint do not change between v1 and v2.
+    // Keep the old pair until both new files have been verified.
+    internal static void Upgrade(Guid id)
+    {
+        VerifyUpgrade(id);
+        using var record=Registry.LocalMachine.OpenSubKey(Record,true) ?? throw new InvalidOperationException(T("MicChanged"));
+        string suffix="."+Guid.NewGuid().ToString("N")+".bak";
+        string oldDll=Dll+suffix,oldData=Data+suffix;
+        File.Move(Dll,oldDll);
+        try
+        {
+            File.Move(Data,oldData);
+            try
+            {
+                PrepareFiles();
+                VerifyModule();
+                record.SetValue("ModuleSHA256",Digest(Payload()));
+            }
+            catch { File.Move(oldData,Data,true); throw; }
+        }
+        catch { File.Move(oldDll,Dll,true); throw; }
+        foreach(var file in new[]{oldDll,oldData})
+            try { File.Delete(file); } catch(IOException) { } catch(UnauthorizedAccessException) { }
+    }
     // Only attach in an unoccupied effect slot. Do not replace vendor effects
     // or change the device ACL, global audio policy or Windows signing policy.
     internal static void Attach(Guid id,bool stream=false)
@@ -125,12 +181,13 @@ internal static class MicSetup
         if(!IsAdmin) throw new UnauthorizedAccessException(T("Admin"));
         if(Selected is Guid other && other!=id) throw new InvalidOperationException(T("DisconnectFirst"));
         using var k=OpenFx(id) ?? throw new InvalidOperationException(T("NoEffects"));
-        foreach(int slot in new[]{1,2,5,6,7,13,14,15})
+        foreach(int slot in EffectSlots)
             if(k.GetValue(Fx+slot) is object obj && !Ours(obj))
                 throw new InvalidOperationException(T("ExistingEffect"));
         if(k.GetValue(Disable) is 1) throw new InvalidOperationException(T("Enhancements"));
         string slotName=stream?Stream:Legacy, previous=stream?Legacy:Stream;
         bool existing=Selected==id;
+        if(existing && File.Exists(Dll) && !CurrentModule())throw new InvalidDataException(T("ModuleVersion"));
         PrepareFiles();
         Register(true);
         var was=k.GetValue(previous);
@@ -139,6 +196,7 @@ internal static class MicSetup
         {
             using var own=Registry.LocalMachine.CreateSubKey(Record);
             own.SetValue("Device",id.ToString("B"));
+            own.SetValue("ModuleSHA256",Digest(Payload()));
             if(addAssociation)
             {
                 own.SetValue("AddedAssociation",1);
@@ -165,7 +223,7 @@ internal static class MicSetup
     {
         if(!IsAdmin) throw new UnauthorizedAccessException(T("Admin"));
         if(Selected is not Guid id) return;
-        VerifyModule();
+        VerifyModule(true);
         using(var k=OpenFx(id))
         using(var own=Registry.LocalMachine.OpenSubKey(Record))
         {
@@ -173,7 +231,7 @@ internal static class MicSetup
             {
                 foreach(string slot in new[]{Legacy,Stream}) if(Ours(k.GetValue(slot))) k.DeleteValue(slot);
                 if(own?.GetValue("AddedAssociation") is 1 && k.GetValue(Association) as string==AnyPin &&
-                   new[]{1,2,5,6,7,13,14,15}.All(s=>k.GetValue(Fx+s)==null)) k.DeleteValue(Association);
+                   EffectSlots.All(s=>k.GetValue(Fx+s)==null)) k.DeleteValue(Association);
             }
         }
         Register(false);

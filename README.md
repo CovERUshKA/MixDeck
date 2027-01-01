@@ -15,16 +15,34 @@ Play a sound effect, a song or a countdown through the **microphone you already 
 | [**MixDeck-Standalone.exe**](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck-Standalone.exe) | Recommended for Windows 10/11 x64. Includes the .NET runtime. |
 | [MixDeck.exe](https://github.com/CovERUshKA/MixDeck/releases/latest/download/MixDeck.exe) | Smaller download for PCs with the [.NET 10 Desktop Runtime for x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). |
 
-Download **one** EXE and keep it somewhere permanent. Both builds include the MixDeckMic audio effect. The app starts in English. Use the globe menu in the title bar to switch languages at any time.
+Download **one** EXE, keep it in a writable folder and run it without administrator privileges. Both builds include the MixDeckMic audio effect. The app starts in English. Use the globe menu in the title bar to switch languages at any time.
 
 ## Play your first track
 
 1. **Preview locally.** Open MixDeck, click **Add** or drop files or a folder into **Library**. Select your headphones under **Local playback** and leave **Send to mic** off to listen privately.
-2. **Connect once.** Outside a call, choose the microphone you use in voice chat. Click **Connect microphone → Connect**. The unsigned system effect needs administrator permission. Connecting it briefly restarts Windows Audio.
+2. **Connect once.** Outside a call, choose the microphone you use in voice chat. Choose **Diagnostics** to review compatibility without recording or sending a tone. If the input is ready, choose **Connect microphone → Connect**. The unsigned system effect needs administrator permission. Connecting it briefly restarts Windows Audio.
 3. **Check the input.** Click **Check signal → Check**. The two-second test is audible to apps using that microphone, even with **Send to mic** off. MixDeck saves no recording.
 4. **Play in chat.** Keep that same microphone selected in your chat app. Enable **Send to mic**, start with **Music in mic** low and press ▶. Adjust **Voice during playback** independently of your headphone volume.
 
 The player accepts MP3, WAV, FLAC, AAC, M4A and WMA files. Decoding depends on installed Windows codecs. Click the waveform to seek, enable repeat for a loop, or press **Ctrl+F** to find a track.
+
+## Talk over music
+
+Turn on **Auto ducking** in the mixer. Click its name to set **Music reduction** and **Voice threshold**. The defaults lower music in the microphone by 70% when the input passes −38 dBFS. Your headphone volume stays the same. Ducking starts off and uses the microphone level, so loud background noise can trigger it too.
+
+![English Auto ducking settings for music reduction and voice threshold](docs/images/ducking.png)
+
+## Updates
+
+![Normal Check for updates button above an example v1.3.0 notification](docs/images/updates.png)
+
+*The second row shows an example of a newer version.*
+
+Click **Check for updates** in the top bar to check GitHub Releases and open **Updates**. The **Automatic checks** switch is on by default. MixDeck checks 15 seconds after each launch and every six hours while running. Turn it off to check only when you choose.
+
+When a newer stable build is available, the button becomes a bright version badge in the upper-right corner. Click the badge, then **Download → Install and restart**. MixDeck checks the SHA-256 digest, architecture and version and keeps a backup of the old EXE. Downloading and installing each require your approval. If you quit before installing, MixDeck deletes the temporary file.
+
+Updating the player leaves the microphone effect connected. The 1.1 module still plays tracks. For ducking, end calls and choose **Diagnostics → Update module** or open **Auto ducking → Update module**. Updating a verified older module needs administrator approval and briefly interrupts Windows audio. [See the upgrade guide](wiki/Installation.md).
 
 ## One hotkey per track
 
@@ -46,9 +64,9 @@ An orange shortcut is already in use. Choose another combination. Single letters
 
 MixDeckMic is a user-mode Windows Audio Processing Object (APO) built in C++. It connects to one capture device at a time. No separate equalizer or virtual audio cable is required.
 
-- **Tested on Windows 11 x64 with VB-Audio Virtual Cable output.** Other drivers may reserve the effect slot or bypass audio processing. MixDeck leaves existing third-party effects in place. Chat noise suppression may filter music.
+- **Version 1.1 was tested on Windows 11 x64 with VB-Audio Virtual Cable output.** The 1.2 effect has passed automated tests. A live microphone test of this version is still pending. Other drivers may reserve the effect slot or bypass audio processing. MixDeck leaves existing third-party effects in place. Chat noise suppression may filter music.
 - **Every app using the processed input can hear the mix.** Your voice returns to its normal level when playback stops. Use the chat app’s mute control when you need privacy.
-- **Before updating or removing MixDeck**, use the original EXE to choose **Microphone → ⚙ → Disconnect**. Wait for audio to return, then close the app. Deleting the EXE alone leaves the effect registered.
+- **Before removing MixDeck**, choose **Microphone → ⚙ → Disconnect**. Wait for audio to return, then close the app. Deleting the EXE alone leaves the effect registered.
 
 [Setup and removal](wiki/Installation.md) · [Mixer controls](wiki/Usage.md) · [Privacy and local files](wiki/Privacy.md) · [Report a problem](https://github.com/CovERUshKA/MixDeck/issues/new/choose)
 

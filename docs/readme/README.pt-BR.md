@@ -30,8 +30,16 @@ Clique no botão de teclado ao lado da duração, pressione uma tecla ou combina
 - A captura sem processamento e o modo exclusivo podem ignorar o efeito. Se a música ficar cortando, verifique a supressão de ruído e o controle automático de ganho do chat.
 - Ao pausar ou parar a música, sua voz volta ao volume normal. Para silenciar o microfone, use a opção do próprio chat.
 
-## Antes de atualizar ou remover o MixDeck
+## Antes de remover o MixDeck
 
-Guarde o EXE usado para conectar o módulo. Abra esse mesmo arquivo, clique em **Microfone → ⚙ → Desconectar** e confirme a solicitação do Windows. Espere o áudio voltar antes de fechar o MixDeck e trocar ou excluir o EXE. Se você só apagar o arquivo, o efeito continuará registrado.
+Guarde o EXE usado para conectar o módulo. Abra esse mesmo arquivo, clique em **Microfone → ⚙ → Desconectar** e confirme a solicitação do Windows. Espere o áudio voltar antes de fechar o MixDeck e excluir o EXE. Se você só apagar o arquivo, o efeito continuará registrado.
+
+## Novidades da versão 1.2.0
+
+- **Microfone → Diagnóstico** verifica as configurações sem gravar nem enviar um tom de teste. Para confirmar que o áudio chega à entrada, clique em **Testar sinal** separadamente.
+- No **Mixer**, clique em **Atenuação automática** para ajustar o limiar de voz e a porcentagem de redução. Ative a função com a chave à direita. Quando você fala, o volume da música diminui para os outros participantes e continua igual nos seus fones.
+- Se ainda usa o módulo da versão 1.1, clique em **Atualizar módulo** fora de uma chamada. A atualização exige permissão de administrador e reinicia o serviço de áudio do Windows.
+- No topo da janela, clique em **Verificar atualizações** para iniciar uma busca manual e abrir **Atualizações**. Lá você pode desativar as **Verificações automáticas**. Por padrão, o MixDeck consulta o GitHub Releases a cada inicialização e a cada 6 horas.
+- Quando há uma versão nova, o botão no canto superior direito passa a exibir o número **vX.Y.Z** em destaque. Clique nele e escolha **Baixar → Instalar e reiniciar**. O download e a instalação só começam quando você os solicita.
 
 Consulte a [Wiki](../../wiki/Home.md) para ver os formatos compatíveis, ajustar o mixer e resolver problemas comuns.
