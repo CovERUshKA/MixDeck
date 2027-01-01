@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+- Install MixDeck for your Windows account with the standard Inno Setup wizard in ten languages. Choose a local folder, get a Start menu entry and optionally add a desktop shortcut.
+- The wizard includes the .NET runtime. Updates from MixDeck keep the selected folder. Installing or removing the player leaves the shared microphone effect and your library in place.
+- Both portable editions remain available. Existing MSI users can download the updated MSI from Releases or uninstall the MSI edition before switching to the new wizard.
+
 ## 1.4.0
 
 - Choose System, Light or Dark in the Windows app and on the website. System follows changes on the device. The app and browser remember their choices independently.

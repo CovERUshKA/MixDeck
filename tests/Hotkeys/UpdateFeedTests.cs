@@ -13,6 +13,7 @@ internal static class UpdateFeedTests
     const string Root = "https://github.com/CovERUshKA/MixDeck/releases/download/";
     const string Cdn = "https://release-assets.githubusercontent.com/github-production-release-asset/test?signature=fixture";
     const string Small = "MixDeck.exe", Big = "MixDeck-Standalone.exe", Sums = "SHA256SUMS.txt";
+    const string Setup = "MixDeck-Setup.exe", Msi = "MixDeck-Setup.msi";
 
     sealed class Fixture(Func<string,HttpResponseMessage> respond) : HttpMessageHandler
     {
@@ -58,7 +59,9 @@ internal static class UpdateFeedTests
             JsonSerializer.SerializeToUtf8Bytes(new { assets, tag_name = version ?? tag, draft, prerelease = preview });
         var framework = Asset(Small, "sha256:" + digest, image.Length);
         var standalone = Asset(Big, "sha256:" + digest.ToUpperInvariant(), image.Length);
-        var regular = Metadata([framework, standalone]);
+        var setup = Asset(Setup, "sha256:" + Hash("wizard"u8.ToArray()), 6);
+        var legacy = Asset(Msi, "sha256:" + Hash("msi"u8.ToArray()), 3);
+        var regular = Metadata([setup, legacy, framework, standalone]);
         static HttpResponseMessage Unexpected(string url) => throw new Exception("Unexpected request " + url);
         static UpdateFeed Feed(byte[] metadata) =>
             new(new Fixture(url => url == Api ? Reply(metadata) : Unexpected(url)));
@@ -68,7 +71,13 @@ internal static class UpdateFeedTests
             Check(await feed.CheckAsync(new Version(65535,0,0), false, default) == null, "downgrade");
             var offer = await feed.CheckAsync(older, true, default);
             Check(offer?.FileName == Big && offer.Sha256 == digest && offer.Version == expected, "standalone");
+            Check((await feed.CheckAsync(older, false, default))?.FileName == Small, "framework portable");
             await Expect<OperationCanceledException>(() => feed.CheckAsync(older, false, new CancellationToken(true)));
+        }
+        using (var installers = Feed(Metadata([setup, legacy])))
+        {
+            await Expect<InvalidDataException>(() => installers.CheckAsync(older, false, default));
+            await Expect<InvalidDataException>(() => installers.CheckAsync(older, true, default));
         }
         foreach (var meta in new[] { Metadata([], draft:true), Metadata([], preview:true) })
         {
@@ -92,8 +101,10 @@ internal static class UpdateFeedTests
         using (var feed = new UpdateFeed(new Fixture(_ => new HttpResponseMessage(HttpStatusCode.NotFound))))
             await Expect<HttpRequestException>(() => feed.CheckAsync(older, false, default));
 
-        byte[] manifest = Encoding.ASCII.GetBytes($"{digest.ToUpperInvariant()}  {Small}\r\n{digest}  {Big}\r\n");
-        var fallback = Metadata([Asset(Small, null, image.Length), Asset(Sums, "sha256:"+Hash(manifest), manifest.Length)]);
+        byte[] manifest = Encoding.ASCII.GetBytes($"{Hash("wizard"u8.ToArray())}  {Setup}\r\n" +
+            $"{Hash("msi"u8.ToArray())}  {Msi}\r\n{digest.ToUpperInvariant()}  {Small}\r\n{digest}  {Big}\r\n");
+        var fallback = Metadata([setup, legacy, Asset(Small, null, image.Length), Asset(Big, null, image.Length),
+            Asset(Sums, "sha256:"+Hash(manifest), manifest.Length)]);
         using var valid = new UpdateFeed(new Fixture(url =>
             url == Api ? Reply(fallback) : url == prefix + Sums ? Reply(manifest) :
             url == prefix + Small ? Redirect(Cdn) : url == Cdn ? Reply(image) : Unexpected(url)));
@@ -102,10 +113,35 @@ internal static class UpdateFeedTests
         using (var bad = new UpdateFeed(new Fixture(url => url == Api ? Reply(fallback) : Reply(new byte[manifest.Length]))))
             await Expect<InvalidDataException>(() => bad.CheckAsync(older, false, default));
 
-        var folder = Directory.CreateTempSubdirectory("MixDeck-UpdateTests-");
+        // Inno renames the self-contained build to MixDeck.exe in a user-selected
+        // folder. The update must fetch the standalone asset and preserve that name.
+        using var installed = new UpdateFeed(new Fixture(url =>
+            url == Api ? Reply(fallback) : url == prefix + Sums ? Reply(manifest) :
+            url == prefix + Big ? Reply(image) : Unexpected(url)));
+        var upgrade = await installed.CheckAsync(older, true, default) ?? throw new Exception("Missing upgrade");
+        Check(upgrade.FileName == Big && upgrade.Sha256 == digest, "installed build selects standalone");
+        var folder = Directory.CreateTempSubdirectory("Мои игры & Audio - MixDeck Desktop ");
         string path = Path.Combine(folder.FullName,"download.pending");
         try
         {
+            string player = Path.Combine(folder.FullName, Small);
+            string metadata = Path.Combine(folder.FullName, "unins000.dat");
+            Check(!UpdateInstaller.IsMsiInstall(player), "custom install uses executable updates");
+            var job = new UpdateInstaller(player);
+            Check(Path.GetDirectoryName(job.Staged) == folder.FullName && Path.GetDirectoryName(job.Backup) == folder.FullName,
+                "staging and backup stay beside the installed executable");
+            File.WriteAllText(player, "previous build");
+            File.WriteAllText(metadata, "installer data");
+            File.Copy(player, job.Backup);
+            foreach (var name in new[] { Setup, Msi })
+                await Expect<InvalidDataException>(() => installed.DownloadAsync(
+                    upgrade with { FileName = name }, job.Staged, null, default));
+            await installed.DownloadAsync(upgrade, job.Staged, null, default);
+            job.Apply(upgrade.Version, upgrade.Sha256);
+            Check(Hash(await File.ReadAllBytesAsync(player)) == digest && !File.Exists(job.Staged) &&
+                !File.Exists(Path.Combine(folder.FullName, Big)) && File.ReadAllText(job.Backup) == "previous build" &&
+                File.ReadAllText(metadata) == "installer data", "custom in-place update preserves uninstall data and backup");
+
             foreach (string target in new[]{ "http://release-assets.githubusercontent.com/untrusted",
                 "https://release-assets.githubusercontent.com.invalid/fake", "https://example.com/file", Cdn })
             {
@@ -138,7 +174,7 @@ internal static class UpdateFeedTests
         }
         finally
         {
-            File.Delete(path);
+            foreach (var file in folder.GetFiles()) file.Delete();
             folder.Delete();
         }
         Console.WriteLine("PASS: offline GitHub feed, builds, versions, checksum fallback, redirects, limits, cancellation, PE and staging");
