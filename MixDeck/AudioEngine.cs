@@ -369,7 +369,9 @@ internal sealed class AudioEngine : IDisposable
             var source = reader.ToSampleProvider();
             if (source.WaveFormat.Channels == 1) source = source.ToStereo();
             else if (source.WaveFormat.Channels > 2) source = new MultiplexingSampleProvider([source], 2);
-            return source.WaveFormat.SampleRate == Rate ? source : new WdlResamplingSampleProvider(source, Rate);
+            // NAudio 3.4 defaults to Sinc64. Preserve MixDeck's existing resampling and latency.
+            return source.WaveFormat.SampleRate == Rate ? source
+                : new WdlResamplingSampleProvider(source, Rate, WdlResamplerQuality.Linear);
         }
 
         void Decode()
@@ -395,7 +397,7 @@ internal sealed class AudioEngine : IDisposable
                         source = null; // discard the resampler's previous filter state
                     }
                     source ??= Source();
-                    int count = source.Read(block, 0, Chunk) & ~1;
+                    int count = source.Read(block) & ~1;
                     lock (ring)
                     {
                         if (seek.HasValue) continue;
@@ -470,9 +472,9 @@ internal sealed class AudioEngine : IDisposable
             }
         }
 
-        public int Read(float[] buffer, int offset, int count)
+        public int Read(Span<float> dest)
         {
-            var dest = buffer.AsSpan(offset, count);
+            int count = dest.Length;
             lock (data)
             {
                 if (!primed && frames < Math.Max(Target, count / 2 + 96)) { dest.Clear(); return count; }

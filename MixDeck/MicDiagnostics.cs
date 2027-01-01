@@ -98,7 +98,7 @@ internal static class MicDiagnostics
             // GetMixFormat requires no Initialize, Start or capture buffer.
             try
             {
-                using var client = endpoint.AudioClient;
+                using var client = endpoint.CreateAudioClient();
                 var format = client.MixFormat.AsStandardWaveFormat();
                 facts.Rate = format.SampleRate;
                 facts.Channels = format.Channels;

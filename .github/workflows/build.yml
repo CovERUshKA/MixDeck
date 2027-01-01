@@ -43,6 +43,10 @@ jobs:
           if not exist "%WindowsSdkDir%Include\%WindowsSDKVersion%um\audioengineextensionapo.h" exit /b 1
           call native\build.cmd || exit /b 1
 
+      - name: Test WAV parsing, waveform peaks, resampling and the audio bridge
+        shell: pwsh
+        run: dotnet run --project tests/Audio/AudioTests.csproj -c Release
+
       - name: Build MixDeck for .NET 10 Desktop Runtime
         shell: pwsh
         run: >
